@@ -1339,6 +1339,8 @@ export interface Database {
           review_status: string;
           committed_product_id: string | null;
           audit_receipt: Json | null;
+          missing_required_fields: string[];
+          confidence_score: number | null;
           created_at: string;
           updated_at: string;
         };
@@ -1372,6 +1374,8 @@ export interface Database {
           review_status?: string;
           committed_product_id?: string | null;
           audit_receipt?: Json | null;
+          missing_required_fields?: string[];
+          confidence_score?: number | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -1405,6 +1409,8 @@ export interface Database {
           review_status?: string;
           committed_product_id?: string | null;
           audit_receipt?: Json | null;
+          missing_required_fields?: string[];
+          confidence_score?: number | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -2551,6 +2557,21 @@ export interface Database {
           p_is_public?: boolean;
         };
         Returns: string;
+      };
+      admin_get_ai_finops_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      commit_intake_item_to_catalog: {
+        Args: {
+          p_intake_item_id: string;
+          p_target_status?: string;
+        };
+        Returns: string;
+      };
+      commit_ready_intake_job_as_drafts: {
+        Args: { p_job_id: string };
+        Returns: Json;
       };
     };
     Enums: Record<string, never>;

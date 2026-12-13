@@ -15,6 +15,16 @@ const AdminCatalogPage = lazy(() =>
     default: m.AdminCatalogPage,
   })),
 );
+const AdminAutoListPage = lazy(() =>
+  import('@/features/admin/auto-list/pages/AdminAutoListPage').then((m) => ({
+    default: m.AdminAutoListPage,
+  })),
+);
+const AdminAutoListWorkbenchPage = lazy(() =>
+  import('@/features/admin/auto-list/pages/AdminAutoListWorkbenchPage').then((m) => ({
+    default: m.AdminAutoListWorkbenchPage,
+  })),
+);
 const AdminMerchandisingPage = lazy(() =>
   import('@/features/admin/pages/AdminMerchandisingPage').then((m) => ({
     default: m.AdminMerchandisingPage,
@@ -108,11 +118,15 @@ export function AdminRoutes() {
             path="catalog/auto-list"
             element={
               <AdminRouteGuard requiredRoute="auto-list">
-                <UpcomingPhaseCard
-                  phase="Phase 5B · AI Product Studio"
-                  title="AI Product Auto-Lister"
-                  description="Bulk raw image & video intake, SHA-256 deduplication, 4:5 studio rendering, and human-in-the-loop catalog publishing arrive in Phase 5B."
-                />
+                <AdminAutoListPage />
+              </AdminRouteGuard>
+            }
+          />
+          <Route
+            path="catalog/auto-list/:jobId"
+            element={
+              <AdminRouteGuard requiredRoute="auto-list">
+                <AdminAutoListWorkbenchPage />
               </AdminRouteGuard>
             }
           />
