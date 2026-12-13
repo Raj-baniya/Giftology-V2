@@ -2266,12 +2266,12 @@ export interface Database {
       };
       recommend_gifts: {
         Args: {
-          p_recipient_slug?: string;
-          p_occasion_slug?: string;
+          p_recipient_slug?: string | null;
+          p_occasion_slug?: string | null;
           p_interest_slugs?: string[];
           p_min_price?: number;
           p_max_price?: number;
-          p_urgency_days?: number;
+          p_urgency_days?: number | null;
           p_limit_count?: number;
           p_offset_count?: number;
         };
@@ -2280,7 +2280,12 @@ export interface Database {
           title: string;
           slug: string;
           base_price: number;
+          compare_at_price: number | null;
           primary_image_url: string | null;
+          packaging_preview_url: string | null;
+          is_personalizable: boolean;
+          same_day_eligible: boolean;
+          delivery_sla_days: number;
           match_score: number;
           fit_reason: string;
         }[];

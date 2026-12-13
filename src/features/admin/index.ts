@@ -1,1 +1,1 @@
-﻿export { AdminShellPlaceholder, AdminShellPlaceholder as AdminShell } from './AdminShellPlaceholder';
+export { AdminShellPlaceholder, AdminShellPlaceholder as AdminShell } from './AdminShellPlaceholder';

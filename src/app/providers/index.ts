@@ -11,10 +11,12 @@ export { PincodeProvider, usePincode, type PincodeContextValue } from './Pincode
 export {
   CartDrawerProvider,
   useCartDrawer,
+  useBagActions,
   type CartDrawerContextValue,
 } from './CartDrawerProvider';
 export {
   SupportDrawerProvider,
   useSupportDrawer,
   type SupportDrawerContextValue,
+  type SupportContextPayload,
 } from './SupportDrawerProvider';

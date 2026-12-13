@@ -1,4 +1,4 @@
-﻿export { publicEnv } from './env';
+export { publicEnv } from './env';
 export { formatINR, formatCountdown } from './formatters';
 export { useVisualViewport } from './useVisualViewport';
 export { useBodyScrollLock } from './useBodyScrollLock';

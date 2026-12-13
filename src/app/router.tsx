@@ -2,7 +2,28 @@ import { lazy, Suspense, type ComponentType } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { Button, Skeleton } from '@/design-system';
 import { StorefrontLayout } from '@/app/layouts/StorefrontLayout';
-import { SearchPage } from '@/features/catalog/pages/SearchPage';
+
+const HomePage = lazy(() =>
+  import('@/features/home').then((mod) => ({ default: mod.HomePage }))
+);
+const GiftFinderPage = lazy(() =>
+  import('@/features/gift-finder').then((mod) => ({ default: mod.GiftFinderPage }))
+);
+const ShopPage = lazy(() =>
+  import('@/features/catalog').then((mod) => ({ default: mod.ShopPage }))
+);
+const CollectionPage = lazy(() =>
+  import('@/features/catalog').then((mod) => ({ default: mod.CollectionPage }))
+);
+const ProductDetailPage = lazy(() =>
+  import('@/features/catalog').then((mod) => ({ default: mod.ProductDetailPage }))
+);
+const SearchPage = lazy(() =>
+  import('@/features/catalog').then((mod) => ({ default: mod.SearchPage }))
+);
+const HamperBuilderPage = lazy(() =>
+  import('@/features/hampers').then((mod) => ({ default: mod.HamperBuilderPage }))
+);
 
 /**
  * Strictly code-split Admin workspace chunk.
@@ -74,68 +95,12 @@ export function AppRouter() {
       <Suspense fallback={<RouteLoadingFallback />}>
         <Routes>
           <Route element={<StorefrontLayout />}>
-            <Route
-              path="/"
-              element={
-                <EditorialRoutePlaceholder
-                  eyebrow="Giftology 2.0 · Editorial Storefront"
-                  title="Make Every Moment Gift-Worthy"
-                  description="Phase 2 navigation shell, live IST delivery SLA engine, and intent search foundations are active. Editorial lookbooks and curated catalog arrive in Phase 3."
-                />
-              }
-            />
-            <Route
-              path="/shop"
-              element={
-                <EditorialRoutePlaceholder
-                  eyebrow="Curated Catalog"
-                  title="All Gifts & Occasions"
-                  description="Faceted gifting filters, budget tiers, and always-available keepsakes connect in Phase 3."
-                />
-              }
-            />
-            <Route
-              path="/collections/:slug"
-              element={
-                <EditorialRoutePlaceholder
-                  eyebrow="Curated Collection"
-                  title="Editorial Collection Lookbook"
-                  description="Collection storytelling and curated assortments connect to Supabase collections in Phase 3."
-                />
-              }
-            />
-            <Route
-              path="/products/:slug"
-              element={
-                <EditorialRoutePlaceholder
-                  eyebrow="Product Detail & Personalization"
-                  title="Crafted Keepsake Studio"
-                  description="Gift-box presentation slides, live dispatch cutoff badges, and engraving previews launch in Phase 3."
-                />
-              }
-            />
-            <Route
-              path="/gift-finder"
-              element={
-                <EditorialRoutePlaceholder
-                  eyebrow="5-Step Discovery"
-                  title="Interactive Gift Finder"
-                  description="Conversational recipient, occasion, personality, and budget matching launches in Phase 3."
-                  ctaLabel="Browse All Gifts"
-                  ctaTo="/shop"
-                />
-              }
-            />
-            <Route
-              path="/hampers/build"
-              element={
-                <EditorialRoutePlaceholder
-                  eyebrow="BYOH Studio"
-                  title="Build Your Own Hamper"
-                  description="Interactive keepsake box selection, tray constraints, and live bundle pricing launch in Phase 3."
-                />
-              }
-            />
+            <Route path="/" element={<HomePage />} />
+            <Route path="/shop" element={<ShopPage />} />
+            <Route path="/collections/:slug" element={<CollectionPage />} />
+            <Route path="/products/:slug" element={<ProductDetailPage />} />
+            <Route path="/gift-finder" element={<GiftFinderPage />} />
+            <Route path="/hampers/build" element={<HamperBuilderPage />} />
             <Route path="/search" element={<SearchPage />} />
             <Route
               path="/checkout"

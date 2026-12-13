@@ -10,9 +10,18 @@ import { Link } from 'react-router-dom';
 import { MessageSquareHeart, Clock, ShieldCheck } from 'lucide-react';
 import { Badge, Button, Drawer } from '@/design-system';
 
+export interface SupportContextPayload {
+  productId?: string;
+  productTitle?: string;
+  variantLabel?: string;
+  orderId?: string;
+}
+
 export interface SupportDrawerContextValue {
   isOpen: boolean;
+  supportContext: SupportContextPayload | null;
   openDrawer: () => void;
+  openSupport: (context?: SupportContextPayload) => void;
   closeDrawer: () => void;
   toggleDrawer: () => void;
 }
@@ -21,14 +30,26 @@ const SupportDrawerContext = createContext<SupportDrawerContextValue | null>(nul
 
 export function SupportDrawerProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [supportContext, setSupportContext] = useState<SupportContextPayload | null>(null);
 
   const openDrawer = useCallback(() => setIsOpen(true), []);
+  const openSupport = useCallback((context?: SupportContextPayload) => {
+    setSupportContext(context ?? null);
+    setIsOpen(true);
+  }, []);
   const closeDrawer = useCallback(() => setIsOpen(false), []);
   const toggleDrawer = useCallback(() => setIsOpen((prev) => !prev), []);
 
   const value = useMemo<SupportDrawerContextValue>(
-    () => ({ isOpen, openDrawer, closeDrawer, toggleDrawer }),
-    [isOpen, openDrawer, closeDrawer, toggleDrawer]
+    () => ({
+      isOpen,
+      supportContext,
+      openDrawer,
+      openSupport,
+      closeDrawer,
+      toggleDrawer,
+    }),
+    [isOpen, supportContext, openDrawer, openSupport, closeDrawer, toggleDrawer],
   );
 
   return (
@@ -41,13 +62,27 @@ export function SupportDrawerProvider({ children }: { children: ReactNode }) {
         side="right"
       >
         <div className="space-y-5">
+          {supportContext?.productTitle && (
+            <div className="rounded-sm border border-brand/30 bg-surface p-3.5 space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-brand">
+                Product Inquiry Context Attached
+              </p>
+              <p className="font-serif text-sm font-medium text-ink">
+                {supportContext.productTitle}
+              </p>
+              {supportContext.variantLabel && (
+                <p className="text-xs text-muted">Variant: {supportContext.variantLabel}</p>
+              )}
+            </div>
+          )}
+
           <div className="rounded-sm border border-hairline bg-subtle/60 p-4 space-y-2">
             <Badge variant="trust">Concierge Online</Badge>
             <h3 className="font-serif text-lg font-medium text-ink">
               Personal Gifting & Dispatch Assistance
             </h3>
             <p className="text-sm leading-relaxed text-muted">
-              Need help choosing a gift, coordinating an addressless WhatsApp surprise, or checking corporate hamper timelines?
+              Need help choosing a gift, coordinating bulk customization, or checking corporate hamper timelines? Live AI & Owner Relay chat launches in Phase 5E.
             </p>
           </div>
 
