@@ -40,6 +40,11 @@ const AdminMarketingPage = lazy(() =>
     default: m.AdminMarketingPage,
   })),
 );
+const AdminAutomationsPage = lazy(() =>
+  import('@/features/admin/automations/pages/AdminAutomationsPage').then((m) => ({
+    default: m.AdminAutomationsPage,
+  })),
+);
 const AdminSettingsPage = lazy(() =>
   import('@/features/admin/pages/AdminSettingsPage').then((m) => ({
     default: m.AdminSettingsPage,
@@ -170,11 +175,7 @@ export function AdminRoutes() {
             path="automations"
             element={
               <AdminRouteGuard requiredRoute="automations">
-                <UpcomingPhaseCard
-                  phase="Phase 5C · Admin AI Agent Bar"
-                  title="Dynamic Automations & Rollback Snapshots"
-                  description="Conversational automation compiler, dry-run diff previews, scheduled runs, and 1-click snapshot rollback arrive in Phase 5C."
-                />
+                <AdminAutomationsPage />
               </AdminRouteGuard>
             }
           />

@@ -5,6 +5,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   LayoutDashboard,
   PackageCheck,
@@ -22,11 +23,10 @@ import {
   Menu,
   X,
   LogOut,
-  Bot,
   ExternalLink,
   type LucideIcon,
 } from 'lucide-react';
-import { useAuth, useToast } from '@/app/providers';
+import { useAuth } from '@/app/providers';
 import {
   ADMIN_ROUTE_PATHS,
   STAFF_ROLE_LABELS,
@@ -36,6 +36,10 @@ import {
 } from '@/features/admin/lib/rbac';
 import { AdminCommandPalette } from '@/features/admin/components/AdminCommandPalette';
 import { AdminRouteGuard } from '@/features/admin/components/AdminRouteGuard';
+import {
+  AdminAgentBar,
+  AdminAgentTriggerButton,
+} from '@/features/admin/automations/components/AdminAgentBar';
 
 export interface AdminLayoutProps {
   children?: ReactNode;
@@ -122,10 +126,11 @@ function AdminShellContent({
   onOpenAgentBar,
 }: Pick<AdminLayoutProps, 'children' | 'agentBarSlot' | 'onOpenAgentBar'>) {
   const { user, fullName, role, signOut } = useAuth();
-  const { showToast } = useToast();
+  const queryClient = useQueryClient();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [isAgentBarOpen, setIsAgentBarOpen] = useState(false);
 
   const visibleNavItems = useMemo(
     () => ADMIN_NAV_ITEMS.filter((item) => canAccessRoute(role, item.key)),
@@ -149,31 +154,40 @@ function AdminShellContent({
         if (onOpenAgentBar) {
           onOpenAgentBar();
         } else {
-          showToast({
-            title: 'AI Agent Bar (Cmd+J)',
-            description:
-              'Phase 5C AI Operations Assistant slot is reserved and ready.',
-            variant: 'default',
-          });
+          setIsAgentBarOpen((prev) => !prev);
         }
       }
     };
 
+    const handleOpenAgentEvent = () => {
+      if (onOpenAgentBar) {
+        onOpenAgentBar();
+      } else {
+        setIsAgentBarOpen(true);
+      }
+    };
+
     window.addEventListener('keydown', handleGlobalKeyDown);
+    window.addEventListener('giftology:open-agent-bar', handleOpenAgentEvent);
     return () => {
       window.removeEventListener('keydown', handleGlobalKeyDown);
+      window.removeEventListener('giftology:open-agent-bar', handleOpenAgentEvent);
     };
-  }, [onOpenAgentBar, showToast]);
+  }, [onOpenAgentBar]);
 
   const handleDefaultAgentTrigger = () => {
     if (onOpenAgentBar) {
       onOpenAgentBar();
       return;
     }
-    showToast({
-      title: 'AI Ops Assistant (Phase 5C)',
-      description: 'Cmd+J slot is wired and awaiting Phase 5C agent controller.',
-      variant: 'default',
+    setIsAgentBarOpen(true);
+  };
+
+  const handleAutomationChanged = () => {
+    void queryClient.invalidateQueries({ queryKey: ['admin', 'automations'] });
+    void queryClient.invalidateQueries({ queryKey: ['admin', 'automation-runs'] });
+    void queryClient.invalidateQueries({
+      queryKey: ['admin', 'automation-pending-approvals'],
     });
   };
 
@@ -365,17 +379,7 @@ function AdminShellContent({
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             {/* Phase 5C AI Agent Bar Top-Bar Slot */}
             {agentBarSlot ?? (
-              <button
-                type="button"
-                onClick={handleDefaultAgentTrigger}
-                className="hidden sm:inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F172A]"
-              >
-                <Bot className="h-3.5 w-3.5 text-slate-600" aria-hidden="true" />
-                <span>AI Ops</span>
-                <kbd className="rounded border border-[#E2E8F0] bg-white px-1 py-0.5 font-mono text-[10px] text-slate-500">
-                  ⌘J
-                </kbd>
-              </button>
+              <AdminAgentTriggerButton onClick={handleDefaultAgentTrigger} />
             )}
 
             <div className="hidden md:flex items-center gap-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1">
@@ -409,6 +413,13 @@ function AdminShellContent({
       <AdminCommandPalette
         isOpen={isPaletteOpen}
         onClose={() => setIsPaletteOpen(false)}
+      />
+
+      <AdminAgentBar
+        isOpen={isAgentBarOpen}
+        onOpen={() => setIsAgentBarOpen(true)}
+        onClose={() => setIsAgentBarOpen(false)}
+        onAutomationChanged={handleAutomationChanged}
       />
     </div>
   );

@@ -54,6 +54,45 @@ export interface Database {
         };
         Relationships: [];
       };
+      admin_automation_event_queue: {
+        Row: {
+          id: string;
+          event_name: string;
+          entity_table: string;
+          entity_id: string;
+          payload: Json;
+          status: string;
+          attempts: number;
+          last_error: string | null;
+          processed_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          event_name: string;
+          entity_table: string;
+          entity_id: string;
+          payload?: Json;
+          status?: string;
+          attempts?: number;
+          last_error?: string | null;
+          processed_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          event_name?: string;
+          entity_table?: string;
+          entity_id?: string;
+          payload?: Json;
+          status?: string;
+          attempts?: number;
+          last_error?: string | null;
+          processed_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       admin_automation_runs: {
         Row: {
           id: string;
@@ -65,6 +104,7 @@ export interface Database {
           affected_count: number;
           dry_run_summary: Json | null;
           result_metrics: Json | null;
+          step_logs: Json;
           error_message: string | null;
           approved_by: string | null;
           started_at: string;
@@ -80,6 +120,7 @@ export interface Database {
           affected_count?: number;
           dry_run_summary?: Json | null;
           result_metrics?: Json | null;
+          step_logs?: Json;
           error_message?: string | null;
           approved_by?: string | null;
           started_at?: string;
@@ -95,6 +136,7 @@ export interface Database {
           affected_count?: number;
           dry_run_summary?: Json | null;
           result_metrics?: Json | null;
+          step_logs?: Json;
           error_message?: string | null;
           approved_by?: string | null;
           started_at?: string;
@@ -150,6 +192,8 @@ export interface Database {
           timezone: string;
           recipe: Json;
           status: string;
+          approval_mode: string;
+          next_run_at: string | null;
           last_run_at: string | null;
           created_at: string;
           updated_at: string;
@@ -165,6 +209,8 @@ export interface Database {
           timezone?: string;
           recipe: Json;
           status?: string;
+          approval_mode?: string;
+          next_run_at?: string | null;
           last_run_at?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -180,6 +226,8 @@ export interface Database {
           timezone?: string;
           recipe?: Json;
           status?: string;
+          approval_mode?: string;
+          next_run_at?: string | null;
           last_run_at?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -2571,6 +2619,17 @@ export interface Database {
       };
       commit_ready_intake_job_as_drafts: {
         Args: { p_job_id: string };
+        Returns: Json;
+      };
+      admin_toggle_automation: {
+        Args: {
+          p_automation_id: string;
+          p_is_active: boolean;
+        };
+        Returns: Database['public']['Tables']['admin_automations']['Row'];
+      };
+      admin_rollback_automation_run: {
+        Args: { p_run_id: string };
         Returns: Json;
       };
     };
