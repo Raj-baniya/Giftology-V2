@@ -1,1 +1,1 @@
-export { AdminShellPlaceholder, AdminShellPlaceholder as AdminShell } from './AdminShellPlaceholder';
+export { AdminRoutes, AdminRoutes as AdminShell, default } from './AdminRoutes';

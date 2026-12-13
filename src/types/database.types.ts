@@ -2459,6 +2459,99 @@ export interface Database {
           created_at: string;
         }[];
       };
+      log_admin_activity: {
+        Args: {
+          p_action: string;
+          p_target_table: string;
+          p_target_id?: string | null;
+          p_before?: Json | null;
+          p_after?: Json | null;
+          p_metadata?: Json;
+        };
+        Returns: string;
+      };
+      admin_get_dashboard_metrics: {
+        Args: { p_days?: number };
+        Returns: Json;
+      };
+      admin_global_search: {
+        Args: { p_query: string };
+        Returns: Json;
+      };
+      admin_review_personalization_proof: {
+        Args: {
+          p_personalization_id: string;
+          p_decision: string;
+          p_reason?: string | null;
+        };
+        Returns: boolean;
+      };
+      admin_override_claim_address: {
+        Args: {
+          p_claim_id: string;
+          p_address: Json;
+          p_phone: string;
+          p_delivery_date?: string | null;
+        };
+        Returns: boolean;
+      };
+      admin_resend_claim_reminder: {
+        Args: {
+          p_claim_id: string;
+          p_channel?: string;
+        };
+        Returns: boolean;
+      };
+      admin_update_order_fulfillment: {
+        Args: {
+          p_order_id: string;
+          p_fulfillment_status: string;
+          p_awb_code?: string | null;
+          p_courier_name?: string | null;
+          p_ndr_status?: string | null;
+          p_notes?: string | null;
+        };
+        Returns: boolean;
+      };
+      admin_record_return_inspection: {
+        Args: {
+          p_return_id: string;
+          p_condition: string;
+          p_resolution: string;
+          p_notes?: string | null;
+        };
+        Returns: boolean;
+      };
+      admin_toggle_variant_availability: {
+        Args: {
+          p_variant_id: string;
+          p_is_available: boolean;
+        };
+        Returns: boolean;
+      };
+      admin_adjust_loyalty_points: {
+        Args: {
+          p_user_id: string;
+          p_delta: number;
+          p_reason: string;
+        };
+        Returns: number;
+      };
+      admin_moderate_review: {
+        Args: {
+          p_review_id: string;
+          p_status: string;
+        };
+        Returns: boolean;
+      };
+      admin_upsert_setting: {
+        Args: {
+          p_key: string;
+          p_value: Json;
+          p_is_public?: boolean;
+        };
+        Returns: string;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
