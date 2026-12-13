@@ -678,3 +678,46 @@ export async function rollbackAutomationRun(
     status: 'rolled_back',
   };
 }
+
+export interface TelegramAgentSessionHandoff {
+  id: string;
+  raw_prompt: string;
+  state: string;
+  questions: ClarificationQuestion[];
+  answers: ClarificationAnswers;
+  current_q_index: number;
+  expires_at: string;
+}
+
+/**
+ * Loads a Telegram clarification session by ID so staff clicking
+ * "Continue in Web Admin" resume seamlessly inside AdminAgentBar.
+ */
+export async function getTelegramAgentSession(
+  sessionId: string,
+): Promise<TelegramAgentSessionHandoff | null> {
+  const cleanId = sessionId.trim();
+  if (!cleanId) return null;
+
+  const { data, error } = await supabaseClient
+    .from('telegram_agent_sessions')
+    .select('id, raw_prompt, state, questions, answers, current_q_index, expires_at')
+    .eq('id', cleanId)
+    .maybeSingle();
+
+  if (error || !data) {
+    return null;
+  }
+
+  return {
+    id: data.id,
+    raw_prompt: data.raw_prompt,
+    state: data.state,
+    questions: Array.isArray(data.questions)
+      ? (data.questions as unknown as ClarificationQuestion[])
+      : [],
+    answers: asRecord(data.answers) as ClarificationAnswers,
+    current_q_index: Number(data.current_q_index ?? 0) || 0,
+    expires_at: data.expires_at,
+  };
+}

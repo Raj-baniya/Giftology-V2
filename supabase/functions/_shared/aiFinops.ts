@@ -1,5 +1,6 @@
 import { type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { errorResponse } from './cors.ts';
+import { constantTimeEqual } from './razorpay.ts';
 import { createSupabaseAdmin } from './supabaseAdmin.ts';
 
 export type AiFeatureDomain =
@@ -78,15 +79,27 @@ export async function requireAdminStaff(
     return { ok: false, response: errorResponse(message, 500) };
   }
 
-  const { data: authData, error: authError } = await supabaseAdmin.auth.getUser(token);
-  if (authError || !authData?.user?.id) {
-    return {
-      ok: false,
-      response: errorResponse('Invalid or expired authentication token.', 401),
-    };
-  }
+  let actorId: string | null = null;
+  const serviceRoleKey = (Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '').trim();
+  const actorProfileHeader = req.headers.get('x-actor-profile-id')?.trim() ?? '';
 
-  const actorId = authData.user.id;
+  if (
+    serviceRoleKey &&
+    actorProfileHeader &&
+    constantTimeEqual(token, serviceRoleKey) &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(actorProfileHeader)
+  ) {
+    actorId = actorProfileHeader;
+  } else {
+    const { data: authData, error: authError } = await supabaseAdmin.auth.getUser(token);
+    if (authError || !authData?.user?.id) {
+      return {
+        ok: false,
+        response: errorResponse('Invalid or expired authentication token.', 401),
+      };
+    }
+    actorId = authData.user.id;
+  }
   const { data: profile, error: profileError } = await supabaseAdmin
     .from('profiles')
     .select('id, role')

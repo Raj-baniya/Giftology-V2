@@ -1389,6 +1389,9 @@ export interface Database {
           audit_receipt: Json | null;
           missing_required_fields: string[];
           confidence_score: number | null;
+          awaiting_field: string | null;
+          telegram_chat_id: number | null;
+          telegram_user_id: number | null;
           created_at: string;
           updated_at: string;
         };
@@ -1424,6 +1427,9 @@ export interface Database {
           audit_receipt?: Json | null;
           missing_required_fields?: string[];
           confidence_score?: number | null;
+          awaiting_field?: string | null;
+          telegram_chat_id?: number | null;
+          telegram_user_id?: number | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -1459,6 +1465,9 @@ export interface Database {
           audit_receipt?: Json | null;
           missing_required_fields?: string[];
           confidence_score?: number | null;
+          awaiting_field?: string | null;
+          telegram_chat_id?: number | null;
+          telegram_user_id?: number | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -2359,7 +2368,7 @@ export interface Database {
         }[];
       };
       consume_telegram_nonce: {
-        Args: { p_nonce: string; p_user_id: string };
+        Args: { p_nonce: string; p_user_id: number };
         Returns: {
           valid: boolean;
           payload: Json | null;
@@ -2630,6 +2639,33 @@ export interface Database {
       };
       admin_rollback_automation_run: {
         Args: { p_run_id: string };
+        Returns: Json;
+      };
+      issue_telegram_nonce: {
+        Args: {
+          p_user_id: number;
+          p_action_type: string;
+          p_payload?: Json;
+          p_ttl_minutes?: number;
+        };
+        Returns: string;
+      };
+      admin_manage_telegram_user: {
+        Args: {
+          p_action: string;
+          p_telegram_user_id: number;
+          p_profile_id?: string | null;
+          p_username?: string | null;
+          p_is_active?: boolean;
+        };
+        Returns: Json;
+      };
+      admin_get_telegram_command_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      telegram_get_operational_status: {
+        Args: { p_actor_profile_id: string };
         Returns: Json;
       };
     };

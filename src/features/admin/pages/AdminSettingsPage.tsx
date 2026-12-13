@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BookOpen,
-  Bot,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -21,6 +20,7 @@ import { Badge, Button, Input, Modal, Skeleton, Textarea } from '@/design-system
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useToast } from '@/app/providers/ToastProvider';
 import type { Json } from '@/types/database.types';
+import { TelegramCommandCenterPanel } from '@/features/admin/components/settings/TelegramCommandCenterPanel';
 import {
   deletePlayVideo,
   deleteSupportKnowledgeBase,
@@ -28,7 +28,6 @@ import {
   fetchAdminSettings,
   fetchPlayAdminData,
   fetchSupportKnowledgeBase,
-  fetchTelegramAuthorizedUsersPreview,
   moderatePlayComment,
   uploadPlayMedia,
   upsertAdminSetting,
@@ -77,11 +76,6 @@ export function AdminSettingsPage() {
   const settingsQuery = useQuery({
     queryKey: ['admin', 'settings'],
     queryFn: fetchAdminSettings,
-  });
-
-  const telegramPreviewQuery = useQuery({
-    queryKey: ['admin', 'telegram-preview'],
-    queryFn: fetchTelegramAuthorizedUsersPreview,
   });
 
   const [freeShippingThreshold, setFreeShippingThreshold] = useState('999');
@@ -529,54 +523,9 @@ export function AdminSettingsPage() {
                 )}
               </div>
 
-              {/* Telegram Authorized Users Preview */}
-              <div className="rounded-sm border border-[#E2E8F0] bg-white p-4 space-y-3 lg:col-span-5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Bot className="h-4 w-4 text-[#0F172A]" />
-                    <h2 className="text-sm font-bold text-[#0F172A]">
-                      Telegram Authorized Users
-                    </h2>
-                  </div>
-                  <Badge variant="subtle">Read-Only Preview</Badge>
-                </div>
-
-                {telegramPreviewQuery.isLoading ? (
-                  <Skeleton className="h-24 w-full" />
-                ) : telegramPreviewQuery.data?.restricted ? (
-                  <p className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs text-slate-600">
-                    Authorized Telegram operator mappings are restricted to{' '}
-                    <code>super_admin</code>.
-                  </p>
-                ) : (
-                  <div className="divide-y divide-[#E2E8F0] rounded-sm border border-[#E2E8F0] text-xs">
-                    {(telegramPreviewQuery.data?.users ?? []).map((u) => (
-                      <div
-                        key={u.id}
-                        className="flex items-center justify-between px-3 py-2.5"
-                      >
-                        <div>
-                          <p className="font-semibold text-[#0F172A]">
-                            {u.telegram_username
-                              ? `@${u.telegram_username}`
-                              : `TG #${u.telegram_user_id}`}
-                          </p>
-                          <p className="text-[11px] text-slate-500">
-                            {u.profile_name || 'Staff'} · {u.profile_role || 'staff'}
-                          </p>
-                        </div>
-                        <Badge variant={u.is_active ? 'trust' : 'subtle'}>
-                          {u.is_active ? 'Active' : 'Revoked'}
-                        </Badge>
-                      </div>
-                    ))}
-                    {(telegramPreviewQuery.data?.users ?? []).length === 0 && (
-                      <p className="p-4 text-center text-slate-500">
-                        No Telegram operators linked yet.
-                      </p>
-                    )}
-                  </div>
-                )}
+              {/* Phase 5D Unified Telegram Command Center */}
+              <div className="lg:col-span-12">
+                <TelegramCommandCenterPanel />
               </div>
 
               {/* Raw Key-Value Registry */}

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Bot,
@@ -129,6 +130,20 @@ export function AdminAutomationsPage({
   const { role } = useAuth();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    const telegramSessionId = searchParams.get('telegramSessionId')?.trim();
+    if (!telegramSessionId) return;
+    window.dispatchEvent(
+      new CustomEvent('giftology:open-agent-bar', {
+        detail: { telegramSessionId },
+      }),
+    );
+    const next = new URLSearchParams(searchParams);
+    next.delete('telegramSessionId');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'paused'>(
     'all',

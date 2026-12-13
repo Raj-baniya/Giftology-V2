@@ -19,6 +19,7 @@ import { useVisualViewport } from '@/lib/useVisualViewport';
 import {
   clarifyAutomationIntent,
   compileAndDryRunAutomation,
+  getTelegramAgentSession,
   runOnceAutomation,
   saveAutomation,
 } from '@/services/admin/adminAutomationService';
@@ -69,6 +70,7 @@ export interface AdminAgentBarProps {
   isOpen: boolean;
   onOpen: () => void;
   onClose: () => void;
+  resumeTelegramSessionId?: string | null;
   onAutomationChanged?: () => void;
 }
 
@@ -145,6 +147,7 @@ export function AdminAgentBar({
   isOpen,
   onOpen,
   onClose,
+  resumeTelegramSessionId,
   onAutomationChanged,
 }: AdminAgentBarProps) {
   const { role } = useAuth();
@@ -187,6 +190,33 @@ export function AdminAgentBar({
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!resumeTelegramSessionId) return;
+    let active = true;
+    void getTelegramAgentSession(resumeTelegramSessionId).then((session) => {
+      if (!active || !session) return;
+      setPrompt(session.raw_prompt);
+      if (session.questions.length > 0) {
+        setClarifyState({
+          questions: session.questions,
+          needs_followup: false,
+          followup_hint: 'Resumed directly from your Telegram Bot session.',
+          intent_summary: session.raw_prompt,
+          suggested_name: session.raw_prompt.slice(0, 48),
+          used_fallback: false,
+        });
+        setAnswers(buildInitialAnswers(session.questions, session.answers));
+        setStage('clarify');
+      } else {
+        setStage('intent');
+      }
+      onOpen();
+    });
+    return () => {
+      active = false;
+    };
+  }, [resumeTelegramSessionId, onOpen]);
 
   useEffect(() => {
     if (isOpen && stage === 'intent') {

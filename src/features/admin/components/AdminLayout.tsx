@@ -131,6 +131,7 @@ function AdminShellContent({
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [isAgentBarOpen, setIsAgentBarOpen] = useState(false);
+  const [resumeTelegramSessionId, setResumeTelegramSessionId] = useState<string | null>(null);
 
   const visibleNavItems = useMemo(
     () => ADMIN_NAV_ITEMS.filter((item) => canAccessRoute(role, item.key)),
@@ -159,7 +160,11 @@ function AdminShellContent({
       }
     };
 
-    const handleOpenAgentEvent = () => {
+    const handleOpenAgentEvent = (event: Event) => {
+      const customEvent = event as CustomEvent<{ telegramSessionId?: string }>;
+      if (customEvent.detail?.telegramSessionId) {
+        setResumeTelegramSessionId(customEvent.detail.telegramSessionId);
+      }
       if (onOpenAgentBar) {
         onOpenAgentBar();
       } else {
@@ -418,7 +423,11 @@ function AdminShellContent({
       <AdminAgentBar
         isOpen={isAgentBarOpen}
         onOpen={() => setIsAgentBarOpen(true)}
-        onClose={() => setIsAgentBarOpen(false)}
+        onClose={() => {
+          setIsAgentBarOpen(false);
+          setResumeTelegramSessionId(null);
+        }}
+        resumeTelegramSessionId={resumeTelegramSessionId}
         onAutomationChanged={handleAutomationChanged}
       />
     </div>

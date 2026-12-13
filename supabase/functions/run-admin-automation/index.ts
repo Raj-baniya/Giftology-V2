@@ -17,6 +17,7 @@ import {
 import { errorResponse, handleCors, jsonResponse } from '../_shared/cors.ts';
 import { constantTimeEqual } from '../_shared/razorpay.ts';
 import { createSupabaseAdmin } from '../_shared/supabaseAdmin.ts';
+import { pushTelegramApprovalAlert } from '../_shared/telegramAgentHandler.ts';
 
 const RunAutomationRequestSchema = z.discriminatedUnion('mode', [
   z.object({
@@ -1734,6 +1735,12 @@ async function executeValidatedRecipe(params: {
         })
         .eq('id', existingRunId);
 
+      try {
+        await pushTelegramApprovalAlert(supabaseAdmin, existingRunId);
+      } catch {
+        // Non-fatal alert push failure should never block blast-radius halt
+      }
+
       return {
         statusCode: 202,
         body: {
@@ -1764,6 +1771,12 @@ async function executeValidatedRecipe(params: {
 
     if (runInsErr) {
       throw new Error(`Failed to record awaiting_approval run: ${runInsErr.message}`);
+    }
+
+    try {
+      await pushTelegramApprovalAlert(supabaseAdmin, runRow.id);
+    } catch {
+      // Non-fatal alert push failure should never block blast-radius halt
     }
 
     return {
