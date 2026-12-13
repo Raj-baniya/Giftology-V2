@@ -1,4 +1,4 @@
-﻿export {
+export {
   EditorialProductCard,
   type EditorialProductCardProduct,
   type EditorialProductCardProps,

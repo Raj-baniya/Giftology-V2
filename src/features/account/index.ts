@@ -1,2 +1,1 @@
-﻿// Placeholder barrel for account feature (implemented in Phase 2+)
-export {};
+﻿export { AccountPage } from './pages/AccountPage';

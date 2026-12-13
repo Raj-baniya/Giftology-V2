@@ -1,4 +1,4 @@
-﻿export {
+export {
   useBagDraftStore,
   type BagDraftItem,
   type CustomHamperBagDraftItem,
@@ -10,3 +10,6 @@
   type NewStandardBagDraftInput,
   type StandardBagDraftItem,
 } from './store/bagDraftStore';
+export { CartDrawer, type CartDrawerProps } from './components/CartDrawer';
+export { CheckoutPage } from './pages/CheckoutPage';
+export { OrderConfirmationPage } from './pages/OrderConfirmationPage';

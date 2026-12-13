@@ -1,2 +1,1 @@
-﻿// Placeholder barrel for unwrap feature (implemented in Phase 2+)
-export {};
+﻿export { UnwrapPage } from './pages/UnwrapPage';

@@ -8,3 +8,20 @@ export * from './catalogService';
 export * from './personalizationService';
 export * from './wishlistService';
 export * from './hamperService';
+export * from './cartService';
+export * from './checkoutService';
+export {
+  readStoredGuestToken,
+  fetchOrderConfirmation,
+  linkGuestOrderToAuthenticatedUser,
+  createGuestQuickAccount,
+  type OrderUnwrapCardSummary,
+  type OrderGiftClaimSummary,
+  type OrderConfirmationItem,
+  type OrderStatusHistoryEntry,
+  type OrderConfirmationDetail,
+} from './orderService';
+export * from './unwrapService';
+export * from './claimService';
+export * from './accountService';
+export * from './playService';

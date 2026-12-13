@@ -24,6 +24,26 @@ const SearchPage = lazy(() =>
 const HamperBuilderPage = lazy(() =>
   import('@/features/hampers').then((mod) => ({ default: mod.HamperBuilderPage }))
 );
+const CheckoutPage = lazy(() =>
+  import('@/features/cart-checkout').then((mod) => ({ default: mod.CheckoutPage }))
+);
+const OrderConfirmationPage = lazy(() =>
+  import('@/features/cart-checkout').then((mod) => ({
+    default: mod.OrderConfirmationPage,
+  }))
+);
+const UnwrapPage = lazy(() =>
+  import('@/features/unwrap').then((mod) => ({ default: mod.UnwrapPage }))
+);
+const ClaimGiftPage = lazy(() =>
+  import('@/features/claims').then((mod) => ({ default: mod.ClaimGiftPage }))
+);
+const AccountPage = lazy(() =>
+  import('@/features/account').then((mod) => ({ default: mod.AccountPage }))
+);
+const PlayPage = lazy(() =>
+  import('@/features/play').then((mod) => ({ default: mod.PlayPage }))
+);
 
 /**
  * Strictly code-split Admin workspace chunk.
@@ -102,66 +122,12 @@ export function AppRouter() {
             <Route path="/gift-finder" element={<GiftFinderPage />} />
             <Route path="/hampers/build" element={<HamperBuilderPage />} />
             <Route path="/search" element={<SearchPage />} />
-            <Route
-              path="/checkout"
-              element={
-                <EditorialRoutePlaceholder
-                  eyebrow="Gifting Checkout"
-                  title="Guest-First Gift Checkout"
-                  description="Recipient delivery options, addressless WhatsApp gifting, and Razorpay verification arrive in Phase 4."
-                />
-              }
-            />
-            <Route
-              path="/orders/:id/confirmation"
-              element={
-                <EditorialRoutePlaceholder
-                  eyebrow="Order Confirmed"
-                  title="Your Gift Is Being Crafted"
-                  description="Order confirmation, QR Digital Unwrap studio, and claim link sharing arrive in Phase 4."
-                />
-              }
-            />
-            <Route
-              path="/unwrap/:token"
-              element={
-                <EditorialRoutePlaceholder
-                  eyebrow="Digital Unwrap"
-                  title="Someone Sent You a Moment"
-                  description="Animated QR greeting card reveal and 1-tap thank-you note launch in Phase 4."
-                />
-              }
-            />
-            <Route
-              path="/claim/:token"
-              element={
-                <EditorialRoutePlaceholder
-                  eyebrow="Addressless Gift Claim"
-                  title="Accept Your Gift"
-                  description="Zero-price recipient address capture and delivery date scheduling launch in Phase 4."
-                />
-              }
-            />
-            <Route
-              path="/account"
-              element={
-                <EditorialRoutePlaceholder
-                  eyebrow="Account & Gifting Calendar"
-                  title="Your Giftology Hub"
-                  description="Saved wishlists, order history, loyalty points, and occasion reminders arrive in Phase 4."
-                />
-              }
-            />
-            <Route
-              path="/play"
-              element={
-                <EditorialRoutePlaceholder
-                  eyebrow="Giftology Play"
-                  title="Play & Rewards Lounge"
-                  description="Shoppable gifting stories, daily check-ins, and loyalty points launch in Phase 4."
-                />
-              }
-            />
+            <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/orders/:id/confirmation" element={<OrderConfirmationPage />} />
+            <Route path="/unwrap/:token" element={<UnwrapPage />} />
+            <Route path="/claim/:token" element={<ClaimGiftPage />} />
+            <Route path="/account" element={<AccountPage />} />
+            <Route path="/play" element={<PlayPage />} />
             <Route
               path="*"
               element={

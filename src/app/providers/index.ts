@@ -8,12 +8,12 @@ export {
 } from './ToastProvider';
 export { AuthProvider, useAuth, type AuthContextValue, type UserRole } from './AuthProvider';
 export { PincodeProvider, usePincode, type PincodeContextValue } from './PincodeProvider';
+export { CartDrawerProvider } from './CartDrawerProvider';
 export {
-  CartDrawerProvider,
   useCartDrawer,
   useBagActions,
   type CartDrawerContextValue,
-} from './CartDrawerProvider';
+} from './cartDrawerContext';
 export {
   SupportDrawerProvider,
   useSupportDrawer,

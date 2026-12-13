@@ -229,7 +229,7 @@ export interface Database {
         Row: {
           id: string;
           cart_id: string;
-          product_id: string;
+          product_id: string | null;
           variant_id: string | null;
           quantity: number;
           hamper_config: Json | null;
@@ -239,7 +239,7 @@ export interface Database {
         Insert: {
           id?: string;
           cart_id: string;
-          product_id: string;
+          product_id?: string | null;
           variant_id?: string | null;
           quantity?: number;
           hamper_config?: Json | null;
@@ -249,7 +249,7 @@ export interface Database {
         Update: {
           id?: string;
           cart_id?: string;
-          product_id?: string;
+          product_id?: string | null;
           variant_id?: string | null;
           quantity?: number;
           hamper_config?: Json | null;
@@ -1028,6 +1028,7 @@ export interface Database {
           guest_token: string | null;
           guest_email: string | null;
           guest_phone: string | null;
+          cart_id: string | null;
           status: string;
           payment_status: string;
           fulfillment_status: string;
@@ -1046,6 +1047,7 @@ export interface Database {
           loyalty_points_used: number;
           shipping_address_snapshot: Json | null;
           recipient_contact: Json | null;
+          order_addons_snapshot: Json | null;
           notes: string | null;
           created_at: string;
           updated_at: string;
@@ -1057,6 +1059,7 @@ export interface Database {
           guest_token?: string | null;
           guest_email?: string | null;
           guest_phone?: string | null;
+          cart_id?: string | null;
           status?: string;
           payment_status?: string;
           fulfillment_status?: string;
@@ -1075,6 +1078,7 @@ export interface Database {
           loyalty_points_used?: number;
           shipping_address_snapshot?: Json | null;
           recipient_contact?: Json | null;
+          order_addons_snapshot?: Json | null;
           notes?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -1086,6 +1090,7 @@ export interface Database {
           guest_token?: string | null;
           guest_email?: string | null;
           guest_phone?: string | null;
+          cart_id?: string | null;
           status?: string;
           payment_status?: string;
           fulfillment_status?: string;
@@ -1104,6 +1109,7 @@ export interface Database {
           loyalty_points_used?: number;
           shipping_address_snapshot?: Json | null;
           recipient_contact?: Json | null;
+          order_addons_snapshot?: Json | null;
           notes?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -2314,6 +2320,144 @@ export interface Database {
           p_limit?: number;
         };
         Returns: Json;
+      };
+      merge_guest_cart: {
+        Args: { p_guest_token: string };
+        Returns: string | null;
+      };
+      validate_coupon: {
+        Args: {
+          p_code: string;
+          p_subtotal: number;
+          p_user_id?: string | null;
+        };
+        Returns: {
+          valid: boolean;
+          coupon_id: string | null;
+          discount_amount: number;
+          message: string;
+        }[];
+      };
+      create_order_with_reservation: {
+        Args: { p_payload: Json };
+        Returns: {
+          order_id: string;
+          order_number: string;
+          total_amount: number;
+        }[];
+      };
+      settle_paid_order: {
+        Args: {
+          p_order_id: string;
+          p_provider_payment_id: string;
+          p_payment_method?: string | null;
+        };
+        Returns: boolean;
+      };
+      release_expired_reservations: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
+      upsert_order_unwrap_card: {
+        Args: {
+          p_order_id: string;
+          p_guest_token?: string | null;
+          p_media_type?: string;
+          p_media_storage_path?: string | null;
+          p_theme?: string;
+          p_message_text?: string | null;
+          p_sender_name?: string | null;
+          p_recipient_name?: string | null;
+        };
+        Returns: {
+          id: string;
+          token: string;
+          media_type: string;
+          media_storage_path: string | null;
+          theme: string;
+          message_text: string | null;
+          sender_name: string | null;
+          recipient_name: string | null;
+          scan_count: number;
+        }[];
+      };
+      claim_guest_order_to_account: {
+        Args: { p_order_id: string; p_guest_token: string };
+        Returns: boolean;
+      };
+      get_unwrap_card_by_token: {
+        Args: { p_token: string };
+        Returns: {
+          id: string;
+          media_type: string;
+          media_storage_path: string | null;
+          theme: string;
+          message_text: string | null;
+          sender_name: string | null;
+          recipient_name: string | null;
+          thank_you_reply: string | null;
+          scan_count: number;
+        }[];
+      };
+      submit_unwrap_thank_you: {
+        Args: { p_token: string; p_reply: string };
+        Returns: {
+          id: string;
+          thank_you_reply: string;
+        }[];
+      };
+      get_gift_claim_by_token: {
+        Args: { p_token: string };
+        Returns: {
+          status: string;
+          expires_at: string;
+          recipient_name: string | null;
+          sender_name: string;
+          item_titles: Json;
+          claimed_at: string | null;
+          preferred_delivery_date: string | null;
+          max_sla_days: number;
+        }[];
+      };
+      submit_gift_claim: {
+        Args: {
+          p_token: string;
+          p_address: Json;
+          p_phone: string;
+          p_preferred_date: string;
+        };
+        Returns: {
+          claim_id: string;
+          status: string;
+          preferred_delivery_date: string;
+          claimed_at: string;
+        }[];
+      };
+      toggle_play_like: {
+        Args: { p_video_id: string };
+        Returns: {
+          video_id: string;
+          liked: boolean;
+          likes_count: number;
+        }[];
+      };
+      record_play_share: {
+        Args: { p_video_id: string };
+        Returns: {
+          video_id: string;
+          shares_count: number;
+        }[];
+      };
+      get_play_comments: {
+        Args: { p_video_id: string };
+        Returns: {
+          id: string;
+          video_id: string;
+          user_id: string;
+          author_name: string;
+          body: string;
+          created_at: string;
+        }[];
       };
     };
     Enums: Record<string, never>;

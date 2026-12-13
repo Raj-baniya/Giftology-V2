@@ -1,4 +1,4 @@
-﻿export { HomePage } from './pages/HomePage';
+export { HomePage } from './pages/HomePage';
 export { HeroConciergeSection } from './components/HeroConciergeSection';
 export { RealMomentGridSection } from './components/RealMomentGridSection';
 export { GiftFinderSpotlightSection } from './components/GiftFinderSpotlightSection';
