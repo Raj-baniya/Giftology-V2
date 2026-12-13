@@ -1,0 +1,17 @@
+:root {
+  /* Core Surfaces */
+  --bg-canvas: #faf8f5;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2ece4;
+
+  /* Ink & Typography Palette */
+  --ink-primary: #191817;
+  --ink-muted: #645f5a;
+
+  /* Distinctive Brand Accents */
+  --accent-brand: #b45b3e;
+  --accent-trust: #214e3e;
+
+  /* Borders & Separation */
+  --border-hairline: #e8e2d9;
+}
