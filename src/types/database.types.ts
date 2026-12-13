@@ -2301,6 +2301,15 @@ export interface Database {
           action_type: string | null;
         }[];
       };
+      search_catalog_intent: {
+        Args: {
+          p_query: string;
+          p_max_price?: number | null;
+          p_min_price?: number | null;
+          p_limit?: number;
+        };
+        Returns: Json;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
