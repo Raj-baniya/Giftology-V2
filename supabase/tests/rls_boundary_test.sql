@@ -136,6 +136,13 @@ BEGIN
   WHERE sender_type IN ('customer', 'ai', 'owner_direct', 'system');
   ASSERT v_cnt = 3, 'FAIL: Customer A could not read own public support dialogue';
 
+  -- Confirm Customer A's profile row exists before testing self-escalation
+  -- so a 0-row no-op UPDATE can never silently bypass the trigger check
+  SELECT count(*) INTO v_cnt
+  FROM public.profiles
+  WHERE id = '11111111-1111-4111-8111-111111111111';
+  ASSERT v_cnt = 1, 'FAIL: Customer A profile row missing before self-escalation check';
+
   -- Self-escalation guard on profiles.role
   BEGIN
     UPDATE public.profiles
