@@ -487,6 +487,12 @@ BEGIN
   v_entity_id := NEW.id;
 
   IF TG_TABLE_NAME = 'orders' THEN
+    IF TG_OP = 'UPDATE' AND NOT (
+      (NEW.status = 'paid' AND OLD.status IS DISTINCT FROM 'paid')
+      OR (NEW.payment_status = 'captured' AND OLD.payment_status IS DISTINCT FROM 'captured')
+    ) THEN
+      RETURN NEW;
+    END IF;
     v_payload := jsonb_build_object(
       'order_id', NEW.id,
       'order_number', NEW.order_number,
@@ -504,6 +510,12 @@ BEGIN
       'is_verified_purchase', NEW.is_verified_purchase
     );
   ELSIF TG_TABLE_NAME = 'shipments' THEN
+    IF TG_OP = 'UPDATE' AND OLD.status IS NOT DISTINCT FROM NEW.status THEN
+      RETURN NEW;
+    END IF;
+    IF NEW.status NOT IN ('ndr', 'failed_delivery') THEN
+      RETURN NEW;
+    END IF;
     v_payload := jsonb_build_object(
       'shipment_id', NEW.id,
       'order_id', NEW.order_id,
@@ -513,6 +525,11 @@ BEGIN
       'ndr_status', NEW.ndr_status
     );
   ELSIF TG_TABLE_NAME = 'support_conversations' THEN
+    IF TG_OP = 'UPDATE' AND NOT (
+      NEW.status = 'awaiting_owner' AND OLD.status IS DISTINCT FROM 'awaiting_owner'
+    ) THEN
+      RETURN NEW;
+    END IF;
     v_payload := jsonb_build_object(
       'conversation_id', NEW.id,
       'ticket_code', NEW.ticket_code,
@@ -544,10 +561,7 @@ DROP TRIGGER IF EXISTS trg_automation_event_order_paid ON public.orders;
 CREATE TRIGGER trg_automation_event_order_paid
   AFTER UPDATE ON public.orders
   FOR EACH ROW
-  WHEN (
-    (NEW.status = 'paid' AND OLD.status IS DISTINCT FROM 'paid')
-    OR (NEW.payment_status = 'captured' AND OLD.payment_status IS DISTINCT FROM 'captured')
-  )
+  WHEN (NEW.status = 'paid' OR NEW.payment_status = 'captured')
   EXECUTE FUNCTION public.enqueue_automation_event('order.paid');
 
 -- Trigger 2: review.created
@@ -562,10 +576,7 @@ DROP TRIGGER IF EXISTS trg_automation_event_shipment_ndr ON public.shipments;
 CREATE TRIGGER trg_automation_event_shipment_ndr
   AFTER INSERT OR UPDATE OF status ON public.shipments
   FOR EACH ROW
-  WHEN (
-    NEW.status IN ('ndr', 'failed_delivery')
-    AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM NEW.status)
-  )
+  WHEN (NEW.status IN ('ndr', 'failed_delivery'))
   EXECUTE FUNCTION public.enqueue_automation_event('shipment.ndr');
 
 -- Trigger 4: support.escalated
@@ -573,10 +584,7 @@ DROP TRIGGER IF EXISTS trg_automation_event_support_escalated ON public.support_
 CREATE TRIGGER trg_automation_event_support_escalated
   AFTER UPDATE OF status ON public.support_conversations
   FOR EACH ROW
-  WHEN (
-    NEW.status = 'awaiting_owner'
-    AND OLD.status IS DISTINCT FROM 'awaiting_owner'
-  )
+  WHEN (NEW.status = 'awaiting_owner')
   EXECUTE FUNCTION public.enqueue_automation_event('support.escalated');
 
 -- -----------------------------------------------------------------------------
