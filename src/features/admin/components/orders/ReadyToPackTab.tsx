@@ -5,6 +5,7 @@ import { formatINR } from '@/lib/formatters';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useToast } from '@/app/providers/ToastProvider';
 import {
+  createShiprocketShipment,
   updateOrderFulfillment,
   type AdminOrderRecord,
 } from '@/services/admin/adminOrderService';
@@ -69,6 +70,34 @@ export function ReadyToPackTab({ orders, onMutated }: ReadyToPackTabProps) {
     setAwbCode(order.shipment?.awb_code ?? '');
     setCourierName(order.shipment?.courier_name ?? 'BlueDart Air');
     setDispatchNotes('');
+  };
+
+  const handleAutoCreateShipment = async () => {
+    if (!dispatchOrder || !canDispatch) return;
+    setIsDispatching(true);
+    try {
+      const created = await createShiprocketShipment({
+        orderId: dispatchOrder.id,
+        ...(awbCode.trim() ? { awbCode: awbCode.trim() } : {}),
+        ...(courierName.trim() ? { courierName: courierName.trim() } : {}),
+      });
+      showToast({
+        title: 'Shiprocket shipment created',
+        description: `Order #${dispatchOrder.order_number} assigned AWB ${created.awbCode} (${created.courierName}).`,
+        variant: 'success',
+      });
+      setDispatchOrder(null);
+      setSelectedIds((prev) => prev.filter((id) => id !== dispatchOrder.id));
+      await onMutated();
+    } catch (err) {
+      showToast({
+        title: 'Auto-shipment failed',
+        description: err instanceof Error ? err.message : 'Unable to create shipment.',
+        variant: 'error',
+      });
+    } finally {
+      setIsDispatching(false);
+    }
   };
 
   const handleConfirmDispatch = async () => {
@@ -316,7 +345,7 @@ export function ReadyToPackTab({ orders, onMutated }: ReadyToPackTabProps) {
                           onClick={() => openDispatchModal(order)}
                         >
                           <Truck className="h-3.5 w-3.5" aria-hidden="true" />
-                          Assign AWB
+                          Create Shipment
                         </Button>
                       )}
                     </div>
@@ -430,7 +459,7 @@ export function ReadyToPackTab({ orders, onMutated }: ReadyToPackTabProps) {
             placeholder="Package weight, fragile seal or courier batch reference"
             rows={2}
           />
-          <div className="flex justify-end gap-2 border-t border-[#E2E8F0] pt-3">
+          <div className="flex flex-wrap justify-between gap-2 border-t border-[#E2E8F0] pt-3">
             <Button
               variant="secondary"
               size="sm"
@@ -439,14 +468,24 @@ export function ReadyToPackTab({ orders, onMutated }: ReadyToPackTabProps) {
             >
               Cancel
             </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              isLoading={isDispatching}
-              onClick={() => void handleConfirmDispatch()}
-            >
-              Confirm Dispatch
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                isLoading={isDispatching}
+                onClick={() => void handleConfirmDispatch()}
+              >
+                Save Manual AWB
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                isLoading={isDispatching}
+                onClick={() => void handleAutoCreateShipment()}
+              >
+                Create Shiprocket Shipment
+              </Button>
+            </div>
           </div>
         </div>
       </Modal>

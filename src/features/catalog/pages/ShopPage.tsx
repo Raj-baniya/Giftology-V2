@@ -17,7 +17,10 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth, useToast } from '@/app/providers';
+import { SeoHead } from '@/app/components/SeoHead';
 import { Badge, BottomSheet, Button, Input, Skeleton } from '@/design-system';
+import { publicEnv } from '@/lib/env';
+import { DEFAULT_SITE_URL, buildBreadcrumbJsonLd } from '@/lib/seo';
 import { EditorialProductCard } from '@/features/catalog/components/EditorialProductCard';
 import {
   fetchCatalogProducts,
@@ -453,9 +456,42 @@ export function CatalogBrowser({
   const totalCount = data?.totalCount ?? 0;
   const totalPages = data?.totalPages ?? 1;
   const currentPage = data?.page ?? 1;
+  const siteUrl = publicEnv.VITE_SITE_URL || DEFAULT_SITE_URL;
+  const collectionMeta = data?.collectionMeta ?? null;
+  const seoTitle = collectionSlug
+    ? `${collectionMeta?.title ?? 'Curated Collection'} — Giftology`
+    : 'Shop All Curated Gifts & Keepsakes — Giftology';
+  const seoDescription = collectionSlug
+    ? collectionMeta?.editorialCopy ||
+      collectionMeta?.subtitle ||
+      'Explore curated seasonal and occasion gift collections crafted to order in India.'
+    : 'Browse personalized keepsakes, fast-dispatch gifts, and artisanal hampers across every budget.';
+  const seoPathname = collectionSlug
+    ? `/collections/${collectionSlug}`
+    : '/shop';
+  const seoBreadcrumbs = buildBreadcrumbJsonLd([
+    { name: 'Home', url: `${siteUrl}/` },
+    { name: 'Shop', url: `${siteUrl}/shop` },
+    ...(collectionSlug
+      ? [
+          {
+            name: collectionMeta?.title ?? collectionSlug,
+            url: `${siteUrl}/collections/${collectionSlug}`,
+          },
+        ]
+      : []),
+  ]);
 
   return (
     <div className="min-h-dvh-safe bg-canvas text-ink">
+      <SeoHead
+        title={seoTitle}
+        description={seoDescription}
+        pathname={seoPathname}
+        search={searchParams.toString()}
+        imageUrl={collectionMeta?.bannerUrl ?? undefined}
+        jsonLd={seoBreadcrumbs}
+      />
       {renderHeader ? renderHeader(data, isLoading) : headerSlot}
 
       {/* Sticky Horizontal Quick-Filter Pills Bar */}

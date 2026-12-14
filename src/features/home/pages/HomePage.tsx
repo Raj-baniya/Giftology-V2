@@ -1,4 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
+import { SeoHead } from '@/app/components/SeoHead';
+import { publicEnv } from '@/lib/env';
+import { DEFAULT_SITE_URL, buildOrganizationJsonLd } from '@/lib/seo';
 import { fetchHomePageData } from '@/services/homeService';
 import { HeroConciergeSection } from '../components/HeroConciergeSection';
 import { RealMomentGridSection } from '../components/RealMomentGridSection';
@@ -30,8 +33,17 @@ export function HomePage() {
   const heroVisualAlt =
     firstCollection?.title ?? featuredProducts[0]?.title ?? null;
 
+  const siteUrl = publicEnv.VITE_SITE_URL || DEFAULT_SITE_URL;
+
   return (
     <div className="bg-canvas text-ink">
+      <SeoHead
+        title="Giftology — Curated Gifting, Personalized Keepsakes & Hampers"
+        description="Discover curated Indian gifts, bespoke keepsake hampers, and QR video greetings with express same-day and next-day delivery."
+        pathname="/"
+        imageUrl={heroVisualUrl ?? undefined}
+        jsonLd={buildOrganizationJsonLd(siteUrl)}
+      />
       {/* 1. Gifting Concierge Hero + Quick Gift Bar */}
       <HeroConciergeSection
         recipientTags={recipientTags}

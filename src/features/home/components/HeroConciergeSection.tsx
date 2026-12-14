@@ -208,6 +208,9 @@ export function HeroConciergeSection({
                   <img
                     src={heroVisualUrl}
                     alt={heroVisualAlt ?? 'Giftology curated presentation box'}
+                    fetchPriority="high"
+                    loading="eager"
+                    decoding="async"
                     className="h-full w-full object-cover"
                   />
                 ) : (

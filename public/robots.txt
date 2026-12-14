@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Allow: /shop
+Allow: /collections
+Allow: /products
+Allow: /gift-finder
+Allow: /hampers/build
+Disallow: /admin/
+Disallow: /checkout
+Disallow: /account
+Disallow: /unwrap/
+Disallow: /claim/
+
+Sitemap: https://giftology.store/sitemap.xml

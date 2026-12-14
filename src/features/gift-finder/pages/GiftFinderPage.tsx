@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { ArrowRight, Compass, RefreshCw } from 'lucide-react';
 import { Button, Skeleton } from '@/design-system';
+import { SeoHead } from '@/app/components/SeoHead';
 import {
   fetchGiftFinderTags,
   fetchGiftRecommendations,
@@ -141,6 +142,11 @@ export function GiftFinderPage() {
   if (viewMode === 'wizard') {
     return (
       <main className="min-h-dvh-safe bg-canvas text-ink safe-bottom">
+        <SeoHead
+          title="20-Second Gift Finder Concierge — Giftology"
+          description="Answer 5 quick questions about your recipient, occasion, interests, budget, and delivery date to get tailored Giftology gift picks."
+          pathname="/gift-finder"
+        />
         <div className="mx-auto flex min-h-dvh-safe w-full max-w-2xl flex-col justify-between px-4 py-6 sm:px-6 sm:py-10">
           <div className="space-y-8">
             <WizardProgressHeader
@@ -210,6 +216,12 @@ export function GiftFinderPage() {
 
   return (
     <main className="min-h-dvh-safe bg-canvas text-ink safe-bottom">
+      <SeoHead
+        title="Personalized Gift Recommendations — Giftology Gift Finder"
+        description="Handpicked gifts tailored to your recipient, occasion, INR budget, and Indian delivery timeline."
+        pathname="/gift-finder"
+        search={searchParams.toString()}
+      />
       <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         <ResultsSummaryBar
           criteria={criteria}

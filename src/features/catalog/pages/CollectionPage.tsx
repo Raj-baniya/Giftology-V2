@@ -99,6 +99,9 @@ export function CollectionPage() {
                     <img
                       src={bannerSrc}
                       alt={meta.title}
+                      fetchPriority="high"
+                      loading="eager"
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   </div>

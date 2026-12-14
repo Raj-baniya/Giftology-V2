@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Gift, PackageOpen, RefreshCw, RotateCcw } from 'lucide-react';
 import { Button, Skeleton } from '@/design-system';
+import { SeoHead } from '@/app/components/SeoHead';
 import { useBagActions, useToast } from '@/app/providers';
 import {
   fetchHamperStudioData,
@@ -267,6 +268,11 @@ export function HamperBuilderPage() {
 
   return (
     <div className="min-h-dvh-safe bg-canvas pb-28 lg:pb-14">
+      <SeoHead
+        title="Build Your Own Custom Gift Hamper Studio — Giftology"
+        description="Choose a rigid keepsake box, curate 3 to 5 thoughtful gifts with live bundle savings, and finish with satin ribbon and QR video greetings."
+        pathname="/hampers/build"
+      />
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
         {/* Studio Masthead */}
         <header className="flex flex-col gap-4 border-b border-hairline pb-5 sm:flex-row sm:items-end sm:justify-between">

@@ -898,3 +898,57 @@ export async function triggerRazorpayRefund(params: {
     restockedVariantsCount: Number(payload?.restocked_variants_count ?? 0),
   };
 }
+
+export interface CreateShiprocketShipmentResult {
+  shipmentId: string;
+  awbCode: string;
+  courierName: string;
+  trackingUrl: string | null;
+  mode: string;
+}
+
+/**
+ * Invokes `create-shipment` Edge Function to book a courier shipment, assign AWB,
+ * transition the order to Dispatched, and send price-safe WhatsApp notifications.
+ */
+export async function createShiprocketShipment(params: {
+  orderId: string;
+  awbCode?: string;
+  courierName?: string;
+  trackingUrl?: string;
+  lengthCm?: number;
+  breadthCm?: number;
+  heightCm?: number;
+  weightKg?: number;
+}): Promise<CreateShiprocketShipmentResult> {
+  const { data, error } = await supabaseClient.functions.invoke('create-shipment', {
+    body: {
+      order_id: params.orderId,
+      ...(params.awbCode?.trim() ? { awb_code: params.awbCode.trim() } : {}),
+      ...(params.courierName?.trim() ? { courier_name: params.courierName.trim() } : {}),
+      ...(params.trackingUrl?.trim() ? { tracking_url: params.trackingUrl.trim() } : {}),
+      ...(params.lengthCm ? { length_cm: params.lengthCm } : {}),
+      ...(params.breadthCm ? { breadth_cm: params.breadthCm } : {}),
+      ...(params.heightCm ? { height_cm: params.heightCm } : {}),
+      ...(params.weightKg ? { weight_kg: params.weightKg } : {}),
+    },
+  });
+
+  if (error) {
+    throw new Error(error.message || 'Shipment creation failed.');
+  }
+
+  const payload = asRecord(data);
+  if (payload && typeof payload.error === 'string') {
+    throw new Error(payload.error);
+  }
+
+  return {
+    shipmentId: String(payload?.shipment_id ?? ''),
+    awbCode: String(payload?.awb_code ?? ''),
+    courierName: String(payload?.courier_name ?? ''),
+    trackingUrl:
+      typeof payload?.tracking_url === 'string' ? payload.tracking_url : null,
+    mode: String(payload?.mode ?? 'live'),
+  };
+}

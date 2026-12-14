@@ -22,6 +22,7 @@ import { fetchNavigationData } from '@/services/navigationService';
 import { useAuth, useCartDrawer, usePincode, useSupportDrawer } from '@/app/providers';
 import { SearchOverlay } from '@/features/catalog/components/SearchOverlay';
 import { SupportLauncher } from '@/features/support/components/SupportLauncher';
+import { PwaInstallBanner } from '@/app/components/PwaInstallBanner';
 
 type DesktopMenuKey = 'find-a-gift' | 'collections' | null;
 
@@ -695,6 +696,7 @@ export function StorefrontLayout() {
         </div>
       </nav>
 
+      <PwaInstallBanner />
       <SupportLauncher isOpen={isSupportOpen} onOpen={openSupportDrawer} />
       <SearchOverlay isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
     </div>

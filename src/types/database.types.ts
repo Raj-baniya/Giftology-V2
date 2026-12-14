@@ -2767,6 +2767,39 @@ export interface Database {
         };
         Returns: Json;
       };
+      find_abandoned_carts_for_recovery: {
+        Args: {
+          p_inactive_hours?: number;
+          p_limit?: number;
+        };
+        Returns: {
+          cart_id: string;
+          user_id: string | null;
+          guest_token: string | null;
+          customer_name: string | null;
+          phone: string | null;
+          email: string | null;
+          item_count: number;
+          first_item_title: string | null;
+          cart_updated_at: string;
+        }[];
+      };
+      find_due_gift_reminders: {
+        Args: { p_target_date?: string };
+        Returns: {
+          reminder_id: string;
+          user_id: string;
+          customer_name: string | null;
+          phone: string | null;
+          email: string | null;
+          recipient_name: string;
+          relationship: string | null;
+          occasion: string;
+          budget_tier: string | null;
+          event_date: string;
+          days_until: number;
+        }[];
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

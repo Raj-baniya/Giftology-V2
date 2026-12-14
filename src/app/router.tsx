@@ -50,8 +50,8 @@ const PlayPage = lazy(() =>
  * Storefront bundles load 0 KB of administrative code.
  */
 const AdminShell = lazy(() =>
-  import('@/features/admin').then((mod) => ({
-    default: mod.AdminShell as ComponentType,
+  import('@/features/admin/AdminRoutes').then((mod) => ({
+    default: mod.AdminRoutes as ComponentType,
   }))
 );
 

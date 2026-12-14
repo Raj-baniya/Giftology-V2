@@ -47,6 +47,13 @@ import {
   type PersonalizationStudioValue,
 } from '@/features/personalization';
 import { formatINR } from '@/lib/formatters';
+import { SeoHead } from '@/app/components/SeoHead';
+import { publicEnv } from '@/lib/env';
+import {
+  DEFAULT_SITE_URL,
+  buildBreadcrumbJsonLd,
+  buildProductJsonLd,
+} from '@/lib/seo';
 import {
   buildResponsiveImageSrcSet,
   fetchProductDetailBySlug,
@@ -519,8 +526,50 @@ export function ProductDetailPage() {
       ? selectedVariant.compareAtPrice - selectedVariant.price
       : 0;
 
+  const siteUrl = publicEnv.VITE_SITE_URL || DEFAULT_SITE_URL;
+  const seoImages = detail.media
+    .filter((m) => m.mediaType === 'image' && Boolean(m.url))
+    .map((m) => m.url);
+  const pdpJsonLd = [
+    buildBreadcrumbJsonLd([
+      { name: 'Home', url: `${siteUrl}/` },
+      { name: 'Shop', url: `${siteUrl}/shop` },
+      ...(category
+        ? [{ name: category.name, url: `${siteUrl}/shop?category=${category.slug}` }]
+        : []),
+      { name: product.title, url: `${siteUrl}/products/${product.slug}` },
+    ]),
+    buildProductJsonLd({
+      siteUrl,
+      slug: product.slug,
+      name: product.seoTitle || product.title,
+      description:
+        product.seoDescription ||
+        product.shortDescription ||
+        `${product.title} curated gift from Giftology.`,
+      imageUrls: seoImages,
+      sku: selectedVariant?.sku ?? null,
+      priceInr: selectedVariant?.price ?? 0,
+      isAvailable: availability.canOrder,
+      ratingValue: ratingSummary.count > 0 ? ratingSummary.average : null,
+      reviewCount: ratingSummary.count,
+    }),
+  ];
+
   return (
     <div className="min-h-dvh-safe bg-canvas text-ink pb-28 lg:pb-14">
+      <SeoHead
+        title={`${product.seoTitle || product.title} — Giftology`}
+        description={
+          product.seoDescription ||
+          product.shortDescription ||
+          `${product.title} — personalized Indian gift crafted to order with keepsake packaging.`
+        }
+        pathname={`/products/${product.slug}`}
+        ogType="product"
+        imageUrl={seoImages[0]}
+        jsonLd={pdpJsonLd}
+      />
       {/* Breadcrumb Bar */}
       <div className="border-b border-hairline bg-surface/60">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
@@ -586,7 +635,7 @@ export function ProductDetailPage() {
                 role="region"
                 aria-label="Product media gallery"
               >
-                {slides.map((slide) => (
+                {slides.map((slide, slideIdx) => (
                   <div
                     key={slide.id}
                     className="relative aspect-[4/5] w-full shrink-0 snap-center bg-subtle"
@@ -704,6 +753,9 @@ export function ProductDetailPage() {
                           srcSet={buildResponsiveImageSrcSet(slide.url, [600, 900, 1200])}
                           sizes="(max-width: 1024px) 100vw, 50vw"
                           alt={slide.alt}
+                          fetchPriority={slideIdx === 0 ? 'high' : 'auto'}
+                          loading={slideIdx === 0 ? 'eager' : 'lazy'}
+                          decoding="async"
                           className="h-full w-full object-cover"
                         />
                         <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-sm border border-hairline bg-surface/90 px-2.5 py-1.5 text-xs font-medium text-ink opacity-90 transition-opacity group-hover:opacity-100">
