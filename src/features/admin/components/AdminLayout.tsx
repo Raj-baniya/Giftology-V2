@@ -8,6 +8,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   LayoutDashboard,
+  MessageCircle,
   PackageCheck,
   Boxes,
   Sparkles,
@@ -69,6 +70,12 @@ const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     label: 'Orders & Proofs',
     to: ADMIN_ROUTE_PATHS.orders,
     icon: PackageCheck,
+  },
+  {
+    key: 'leads',
+    label: 'Leads & Carts',
+    to: ADMIN_ROUTE_PATHS.leads,
+    icon: MessageCircle,
   },
   {
     key: 'catalog',

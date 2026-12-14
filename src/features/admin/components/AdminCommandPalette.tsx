@@ -50,6 +50,7 @@ interface PaletteItem {
 const ROUTE_LABELS: Record<AdminRouteKey, string> = {
   dashboard: 'Command Dashboard',
   orders: 'Orders, Proofs & QR Print',
+  leads: 'WhatsApp Leads & Live Carts',
   catalog: 'Catalog & Availability',
   'auto-list': 'AI Auto-Lister',
   merchandising: 'Merchandising & Gift Tags',

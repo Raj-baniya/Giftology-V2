@@ -9,6 +9,7 @@ import {
   Film,
   History,
   Lock,
+  MessageCircle,
   Plus,
   Search,
   Settings,
@@ -17,6 +18,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Badge, Button, Input, Modal, Skeleton, Textarea } from '@/design-system';
+import { normalizeWhatsAppDigits } from '@/lib/whatsappEnquiry';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useToast } from '@/app/providers/ToastProvider';
 import type { Json } from '@/types/database.types';
@@ -86,6 +88,12 @@ export function AdminSettingsPage() {
   const [telegramAlertsEnabled, setTelegramAlertsEnabled] = useState(true);
   const [isSavingCutoffs, setIsSavingCutoffs] = useState(false);
 
+  const [checkoutMode, setCheckoutMode] = useState<'whatsapp_enquiry' | 'razorpay'>(
+    'whatsapp_enquiry',
+  );
+  const [whatsappBusinessNumber, setWhatsappBusinessNumber] = useState('');
+  const [isSavingCheckoutConfig, setIsSavingCheckoutConfig] = useState(false);
+
   const [customKey, setCustomKey] = useState('');
   const [customJson, setCustomJson] = useState('{}');
   const [customIsPublic, setCustomIsPublic] = useState(false);
@@ -113,7 +121,69 @@ export function AdminSettingsPage() {
       const raw = map.get('telegram_alerts_enabled');
       setTelegramAlertsEnabled(raw === true || raw === 'true');
     }
+    if (map.has('checkout_mode')) {
+      const rawMode = readJsonScalar(map.get('checkout_mode'), 'whatsapp_enquiry');
+      setCheckoutMode(rawMode === 'razorpay' ? 'razorpay' : 'whatsapp_enquiry');
+    }
+    if (map.has('whatsapp_business_number')) {
+      setWhatsappBusinessNumber(readJsonScalar(map.get('whatsapp_business_number'), ''));
+    }
   }, [settingsQuery.data]);
+
+  const normalizedWhatsappPreview = useMemo(
+    () => normalizeWhatsAppDigits(whatsappBusinessNumber),
+    [whatsappBusinessNumber],
+  );
+
+  const handleSaveCheckoutConfig = async () => {
+    if (!isSuperAdmin) return;
+    if (
+      whatsappBusinessNumber.trim().length > 0 &&
+      (normalizedWhatsappPreview.length < 10 || normalizedWhatsappPreview.length > 15)
+    ) {
+      showToast({
+        title: 'Invalid WhatsApp Business Number',
+        description: 'Enter 10 to 15 digits including country code (e.g. 919876543210).',
+        variant: 'error',
+      });
+      return;
+    }
+
+    setIsSavingCheckoutConfig(true);
+    try {
+      await Promise.all([
+        upsertAdminSetting('checkout_mode', checkoutMode, true),
+        upsertAdminSetting(
+          'whatsapp_business_number',
+          normalizedWhatsappPreview,
+          true,
+        ),
+      ]);
+      setWhatsappBusinessNumber(normalizedWhatsappPreview);
+      showToast({
+        title: 'Checkout & WhatsApp mode saved',
+        description: `Storefront is now in ${
+          checkoutMode === 'whatsapp_enquiry'
+            ? 'WhatsApp Enquiry Mode'
+            : 'Online Payment (Razorpay) Mode'
+        }.`,
+        variant: 'success',
+      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['admin', 'settings'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] }),
+        queryClient.invalidateQueries({ queryKey: ['storefront', 'checkout-config'] }),
+      ]);
+    } catch (err) {
+      showToast({
+        title: 'Failed to save checkout settings',
+        description: err instanceof Error ? err.message : 'Unexpected error',
+        variant: 'error',
+      });
+    } finally {
+      setIsSavingCheckoutConfig(false);
+    }
+  };
 
   const handleSaveOperationalSettings = async () => {
     if (!isSuperAdmin) return;
@@ -518,6 +588,105 @@ export function AdminSettingsPage() {
                       onClick={() => void handleSaveOperationalSettings()}
                     >
                       Save Operational Settings
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+              {/* Storefront Checkout & WhatsApp Enquiry Mode */}
+              <div className="rounded-sm border border-[#E2E8F0] bg-white p-4 space-y-4 lg:col-span-5">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0F172A]">
+                    <MessageCircle className="h-4 w-4 text-[#214E3E]" aria-hidden="true" />
+                    <span>Storefront Checkout &amp; WhatsApp Enquiry</span>
+                  </h2>
+                  <Badge variant="trust">Public Toggle</Badge>
+                </div>
+
+                <div className="space-y-2">
+                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
+                    Active Checkout Mode
+                  </span>
+                  <div className="grid grid-cols-1 gap-2">
+                    <label
+                      className={`flex cursor-pointer items-start gap-2.5 rounded-sm border p-3 text-xs ${
+                        checkoutMode === 'whatsapp_enquiry'
+                          ? 'border-[#0F172A] bg-[#F8FAFC]'
+                          : 'border-[#E2E8F0] bg-white'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="storefrontCheckoutMode"
+                        value="whatsapp_enquiry"
+                        disabled={!isSuperAdmin}
+                        checked={checkoutMode === 'whatsapp_enquiry'}
+                        onChange={() => setCheckoutMode('whatsapp_enquiry')}
+                        className="mt-0.5 accent-[#0F172A]"
+                      />
+                      <div>
+                        <p className="font-semibold text-[#0F172A]">
+                          WhatsApp Enquiry Mode
+                        </p>
+                        <p className="text-[11px] text-[#64748B]">
+                          Shoppers save cart &amp; contact leads, then continue directly to WhatsApp.
+                        </p>
+                      </div>
+                    </label>
+
+                    <label
+                      className={`flex cursor-pointer items-start gap-2.5 rounded-sm border p-3 text-xs ${
+                        checkoutMode === 'razorpay'
+                          ? 'border-[#0F172A] bg-[#F8FAFC]'
+                          : 'border-[#E2E8F0] bg-white'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="storefrontCheckoutMode"
+                        value="razorpay"
+                        disabled={!isSuperAdmin}
+                        checked={checkoutMode === 'razorpay'}
+                        onChange={() => setCheckoutMode('razorpay')}
+                        className="mt-0.5 accent-[#0F172A]"
+                      />
+                      <div>
+                        <p className="font-semibold text-[#0F172A]">
+                          Online Payment (Razorpay) Mode
+                        </p>
+                        <p className="text-[11px] text-[#64748B]">
+                          Full 3-step UPI, Card &amp; Netbanking checkout flow with product WhatsApp enquiry intact.
+                        </p>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <Input
+                  label="WhatsApp Business Number (E.164 digits without +)"
+                  disabled={!isSuperAdmin}
+                  value={whatsappBusinessNumber}
+                  onChange={(e) => setWhatsappBusinessNumber(e.target.value)}
+                  placeholder="919876543210"
+                />
+
+                <div className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-[11px] text-[#475569]">
+                  <span className="font-semibold text-[#0F172A]">Live link preview: </span>
+                  <span className="font-mono break-all">
+                    {normalizedWhatsappPreview
+                      ? `https://wa.me/${normalizedWhatsappPreview}`
+                      : 'No number saved yet (falls back to VITE_WHATSAPP_NUMBER or contact picker)'}
+                  </span>
+                </div>
+
+                {isSuperAdmin && (
+                  <div className="flex justify-end pt-1">
+                    <Button
+                      variant="primary"
+                      isLoading={isSavingCheckoutConfig}
+                      onClick={() => void handleSaveCheckoutConfig()}
+                    >
+                      Save Checkout &amp; WhatsApp Settings
                     </Button>
                   </div>
                 )}

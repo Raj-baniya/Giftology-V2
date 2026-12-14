@@ -18,6 +18,7 @@ export interface AdminUnauthorizedPageProps {
 const ROUTE_TITLES: Record<AdminRouteKey, string> = {
   dashboard: 'Command Dashboard',
   orders: 'Orders & Proofs',
+  leads: 'WhatsApp Leads & Live Carts',
   catalog: 'Catalog & Availability',
   'auto-list': 'AI Auto-Lister',
   merchandising: 'Merchandising & Discovery',

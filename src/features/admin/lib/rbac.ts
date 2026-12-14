@@ -3,6 +3,7 @@ export type StaffRole = 'super_admin' | 'operations' | 'catalog_manager' | 'supp
 export type AdminRouteKey =
   | 'dashboard'
   | 'orders'
+  | 'leads'
   | 'catalog'
   | 'auto-list'
   | 'merchandising'
@@ -37,6 +38,7 @@ export const STAFF_ROLE_LABELS: Record<StaffRole, string> = {
 export const ADMIN_ROUTE_PATHS: Record<AdminRouteKey, string> = {
   dashboard: '/admin',
   orders: '/admin/orders',
+  leads: '/admin/leads',
   catalog: '/admin/catalog',
   'auto-list': '/admin/auto-list',
   merchandising: '/admin/merchandising',
@@ -50,6 +52,7 @@ export const ADMIN_ROUTE_PATHS: Record<AdminRouteKey, string> = {
 const ALL_ADMIN_ROUTES: readonly AdminRouteKey[] = [
   'dashboard',
   'orders',
+  'leads',
   'catalog',
   'auto-list',
   'merchandising',
@@ -78,9 +81,9 @@ const ALL_ADMIN_ACTIONS: readonly AdminActionKey[] = [
 
 const ROUTE_PERMISSIONS: Record<StaffRole, readonly AdminRouteKey[]> = {
   super_admin: ALL_ADMIN_ROUTES,
-  operations: ['dashboard', 'orders', 'catalog', 'customers', 'settings'],
+  operations: ['dashboard', 'orders', 'leads', 'catalog', 'customers', 'settings'],
   catalog_manager: ['dashboard', 'catalog', 'auto-list', 'merchandising'],
-  support: ['dashboard', 'orders', 'customers', 'support'],
+  support: ['dashboard', 'orders', 'leads', 'customers', 'support'],
 };
 
 const ACTION_PERMISSIONS: Record<StaffRole, readonly AdminActionKey[]> = {

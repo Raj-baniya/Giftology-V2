@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import {
   Check,
   Gift,
+  MessageCircle,
   Pencil,
   Plus,
   ShoppingBag,
@@ -26,7 +28,10 @@ import {
 } from '@/design-system';
 import { FREE_SHIPPING_THRESHOLD_INR } from '@/features/cart-checkout/lib/checkoutValidation';
 import type { BagDraftItem } from '@/features/cart-checkout/store/bagDraftStore';
+import { WhatsAppEnquiryModal } from '@/features/enquiry';
 import { formatINR } from '@/lib/formatters';
+import { draftItemsToEnquirySnapshot } from '@/lib/whatsappEnquiry';
+import { fetchStorefrontCheckoutConfig } from '@/services/enquiryService';
 import {
   fetchActiveCartAddons,
   getStoredCartGiftingPrefs,
@@ -60,6 +65,17 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
   const [addons, setAddons] = useState<CartAddonItem[]>([]);
   const [addonsLoading, setAddonsLoading] = useState(false);
   const [editingItem, setEditingItem] = useState<BagDraftItem | null>(null);
+  const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
+
+  const checkoutConfigQuery = useQuery({
+    queryKey: ['storefront', 'checkout-config'],
+    queryFn: fetchStorefrontCheckoutConfig,
+    staleTime: 60_000,
+    enabled: isOpen,
+  });
+
+  const checkoutMode = checkoutConfigQuery.data?.checkoutMode ?? 'whatsapp_enquiry';
+  const enquiryItems = useMemo(() => draftItemsToEnquirySnapshot(items), [items]);
 
   const [couponInput, setCouponInput] = useState(
     () => getStoredCartGiftingPrefs().appliedCoupon?.code ?? '',
@@ -253,11 +269,24 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   Continue Shopping
                 </Button>
               </Link>
-              <Link to="/checkout" onClick={onClose} className="block">
-                <Button variant="primary" fullWidth disabled={itemCount === 0}>
-                  Proceed to Checkout
+              {checkoutMode === 'whatsapp_enquiry' ? (
+                <Button
+                  type="button"
+                  variant="primary"
+                  fullWidth
+                  disabled={itemCount === 0}
+                  onClick={() => setIsEnquiryOpen(true)}
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Enquire on WhatsApp</span>
                 </Button>
-              </Link>
+              ) : (
+                <Link to="/checkout" onClick={onClose} className="block">
+                  <Button variant="primary" fullWidth disabled={itemCount === 0}>
+                    Proceed to Checkout
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
         }
@@ -610,6 +639,16 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             variant: 'success',
           })
         }
+      />
+
+      <WhatsAppEnquiryModal
+        isOpen={isEnquiryOpen}
+        onClose={() => setIsEnquiryOpen(false)}
+        source="cart_drawer"
+        items={enquiryItems}
+        estimatedTotal={estimatedAfterDiscount}
+        draftItemsToSync={items}
+        initialNote={prefs.orderGiftNote}
       />
     </>
   );

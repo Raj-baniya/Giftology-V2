@@ -10,6 +10,11 @@ const AdminOrdersPage = lazy(() =>
     default: m.AdminOrdersPage,
   })),
 );
+const AdminLeadsPage = lazy(() =>
+  import('@/features/admin/leads/pages/AdminLeadsPage').then((m) => ({
+    default: m.AdminLeadsPage,
+  })),
+);
 const AdminCatalogPage = lazy(() =>
   import('@/features/admin/pages/AdminCatalogPage').then((m) => ({
     default: m.AdminCatalogPage,
@@ -83,6 +88,14 @@ export function AdminRoutes() {
             element={
               <AdminRouteGuard requiredRoute="orders">
                 <AdminOrdersPage />
+              </AdminRouteGuard>
+            }
+          />
+          <Route
+            path="leads"
+            element={
+              <AdminRouteGuard requiredRoute="leads">
+                <AdminLeadsPage />
               </AdminRouteGuard>
             }
           />

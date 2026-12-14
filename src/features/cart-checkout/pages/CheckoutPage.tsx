@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import {
   AlertCircle,
   Calendar,
@@ -36,8 +37,11 @@ import {
   RazorpayCheckoutError,
 } from '@/features/cart-checkout/lib/razorpaySdk';
 import type { BagDraftItem } from '@/features/cart-checkout/store/bagDraftStore';
+import { WhatsAppEnquiryModal } from '@/features/enquiry';
 import { formatINR } from '@/lib/formatters';
 import { computePincodeSla, isValidIndianPincode } from '@/lib/pincodeSla';
+import { draftItemsToEnquirySnapshot } from '@/lib/whatsappEnquiry';
+import { fetchStorefrontCheckoutConfig } from '@/services/enquiryService';
 import {
   fetchActiveCartAddons,
   getOrCreateGuestToken,
@@ -171,6 +175,16 @@ export function CheckoutPage() {
     message: string;
     isConfigMissing?: boolean;
   } | null>(null);
+  const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
+
+  const checkoutConfigQuery = useQuery({
+    queryKey: ['storefront', 'checkout-config'],
+    queryFn: fetchStorefrontCheckoutConfig,
+    staleTime: 60_000,
+  });
+
+  const checkoutMode = checkoutConfigQuery.data?.checkoutMode ?? 'whatsapp_enquiry';
+  const enquiryItems = useMemo(() => draftItemsToEnquirySnapshot(items), [items]);
 
   // Hydrate add-ons & product lead-time SLA
   useEffect(() => {
@@ -654,8 +668,17 @@ export function CheckoutPage() {
               Zero Forced Login
             </Badge>
             <Badge variant="subtle">
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              Razorpay Verified UPI &amp; Cards
+              {checkoutMode === 'whatsapp_enquiry' ? (
+                <>
+                  <MessageCircle className="h-3.5 w-3.5 text-trust" aria-hidden="true" />
+                  WhatsApp Concierge Mode
+                </>
+              ) : (
+                <>
+                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  Razorpay Verified UPI &amp; Cards
+                </>
+              )}
             </Badge>
           </div>
         </header>
@@ -1173,8 +1196,16 @@ export function CheckoutPage() {
             {/* STEP 3 */}
             <CheckoutStepAccordion
               stepNumber={3}
-              title="Payment & Discounts"
-              subtitle="Apply promo codes or loyalty points and pay via UPI, Card, or Netbanking."
+              title={
+                checkoutMode === 'whatsapp_enquiry'
+                  ? 'Summary & WhatsApp Enquiry'
+                  : 'Payment & Discounts'
+              }
+              subtitle={
+                checkoutMode === 'whatsapp_enquiry'
+                  ? 'Review itemized totals and send your curated gift selection directly on WhatsApp.'
+                  : 'Apply promo codes or loyalty points and pay via UPI, Card, or Netbanking.'
+              }
               isActive={activeStep === 3}
               isCompleted={false}
             >
@@ -1321,7 +1352,9 @@ export function CheckoutPage() {
                   </dl>
 
                   <p className="text-[11px] leading-relaxed text-muted">
-                    Authoritative pricing, add-ons, coupons, loyalty points, GST, and shipping are computed strictly server-side before charging via Razorpay.
+                    {checkoutMode === 'whatsapp_enquiry'
+                      ? 'Send your gift selection directly to our studio concierge on WhatsApp to confirm customization, shipping, and payment.'
+                      : 'Authoritative pricing, add-ons, coupons, loyalty points, GST, and shipping are computed strictly server-side before charging via Razorpay.'}
                   </p>
                 </div>
 
@@ -1347,20 +1380,34 @@ export function CheckoutPage() {
                   >
                     Back to Proof Review
                   </Button>
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="lg"
-                    isLoading={paymentProcessing}
-                    onClick={handlePayWithRazorpay}
-                  >
-                    <Lock className="h-4 w-4" aria-hidden="true" />
-                    <span>
-                      {paymentProcessing
-                        ? paymentStageLabel || 'Processing...'
-                        : `Pay Securely with UPI / Card · ${formatINR(breakdown.estimatedTotal)}`}
-                    </span>
-                  </Button>
+                  {checkoutMode === 'whatsapp_enquiry' ? (
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="lg"
+                      onClick={() => setIsEnquiryOpen(true)}
+                    >
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      <span>
+                        Enquire on WhatsApp for These Items · {formatINR(breakdown.estimatedTotal)}
+                      </span>
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="lg"
+                      isLoading={paymentProcessing}
+                      onClick={handlePayWithRazorpay}
+                    >
+                      <Lock className="h-4 w-4" aria-hidden="true" />
+                      <span>
+                        {paymentProcessing
+                          ? paymentStageLabel || 'Processing...'
+                          : `Pay Securely with UPI / Card · ${formatINR(breakdown.estimatedTotal)}`}
+                      </span>
+                    </Button>
+                  )}
                 </div>
               </div>
             </CheckoutStepAccordion>
@@ -1492,14 +1539,25 @@ export function CheckoutPage() {
             </Button>
           )}
           {activeStep === 3 && (
-            <Button
-              type="button"
-              variant="primary"
-              isLoading={paymentProcessing}
-              onClick={handlePayWithRazorpay}
-            >
-              Pay with UPI / Card
-            </Button>
+            checkoutMode === 'whatsapp_enquiry' ? (
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => setIsEnquiryOpen(true)}
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <span>Enquire on WhatsApp</span>
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="primary"
+                isLoading={paymentProcessing}
+                onClick={handlePayWithRazorpay}
+              >
+                Pay with UPI / Card
+              </Button>
+            )
           )}
         </div>
       </div>
@@ -1515,6 +1573,18 @@ export function CheckoutPage() {
             variant: 'success',
           })
         }
+      />
+
+      <WhatsAppEnquiryModal
+        isOpen={isEnquiryOpen}
+        onClose={() => setIsEnquiryOpen(false)}
+        source="checkout"
+        items={enquiryItems}
+        estimatedTotal={breakdown.estimatedTotal}
+        draftItemsToSync={items}
+        initialName={fullName || addresslessName || authFullName || ''}
+        initialPhone={guestPhone || recipientOrBuyerPhone || addresslessPhone || ''}
+        initialNote={[prefs.orderGiftNote, deliveryNote].filter(Boolean).join(' · ')}
       />
     </div>
   );

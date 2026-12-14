@@ -314,6 +314,9 @@ export interface Database {
           status: string;
           coupon_code: string | null;
           abandoned_reminder_sent_at: string | null;
+          contact_name: string | null;
+          contact_phone: string | null;
+          last_enquired_at: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -324,6 +327,9 @@ export interface Database {
           status?: string;
           coupon_code?: string | null;
           abandoned_reminder_sent_at?: string | null;
+          contact_name?: string | null;
+          contact_phone?: string | null;
+          last_enquired_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -334,6 +340,9 @@ export interface Database {
           status?: string;
           coupon_code?: string | null;
           abandoned_reminder_sent_at?: string | null;
+          contact_name?: string | null;
+          contact_phone?: string | null;
+          last_enquired_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -2298,6 +2307,60 @@ export interface Database {
         };
         Relationships: [];
       };
+      whatsapp_enquiries: {
+        Row: {
+          id: string;
+          enquiry_code: string;
+          cart_id: string | null;
+          user_id: string | null;
+          guest_token: string | null;
+          source: string;
+          customer_name: string;
+          customer_phone: string;
+          customer_note: string | null;
+          items_snapshot: Json;
+          estimated_total: number;
+          status: string;
+          admin_notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          enquiry_code: string;
+          cart_id?: string | null;
+          user_id?: string | null;
+          guest_token?: string | null;
+          source: string;
+          customer_name: string;
+          customer_phone: string;
+          customer_note?: string | null;
+          items_snapshot?: Json;
+          estimated_total?: number;
+          status?: string;
+          admin_notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          enquiry_code?: string;
+          cart_id?: string | null;
+          user_id?: string | null;
+          guest_token?: string | null;
+          source?: string;
+          customer_name?: string;
+          customer_phone?: string;
+          customer_note?: string | null;
+          items_snapshot?: Json;
+          estimated_total?: number;
+          status?: string;
+          admin_notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       wishlists: {
         Row: {
           id: string;
@@ -2799,6 +2862,71 @@ export interface Database {
           event_date: string;
           days_until: number;
         }[];
+      };
+      submit_whatsapp_enquiry: {
+        Args: {
+          p_source: string;
+          p_customer_name: string;
+          p_customer_phone: string;
+          p_items_snapshot: Json;
+          p_estimated_total: number;
+          p_customer_note?: string | null;
+          p_cart_id?: string | null;
+          p_guest_token?: string | null;
+        };
+        Returns: {
+          id: string;
+          enquiry_code: string;
+          created_at: string;
+        }[];
+      };
+      admin_list_whatsapp_enquiries: {
+        Args: {
+          p_status?: string | null;
+          p_limit?: number;
+        };
+        Returns: {
+          id: string;
+          enquiry_code: string;
+          cart_id: string | null;
+          user_id: string | null;
+          guest_token: string | null;
+          source: string;
+          customer_name: string;
+          customer_phone: string;
+          customer_note: string | null;
+          items_snapshot: Json;
+          estimated_total: number;
+          status: string;
+          admin_notes: string | null;
+          created_at: string;
+          updated_at: string;
+        }[];
+      };
+      admin_list_active_cart_leads: {
+        Args: { p_limit?: number };
+        Returns: {
+          cart_id: string;
+          user_id: string | null;
+          guest_token: string | null;
+          customer_name: string | null;
+          customer_phone: string | null;
+          customer_email: string | null;
+          item_count: number;
+          estimated_total: number;
+          items: Json;
+          last_enquired_at: string | null;
+          created_at: string;
+          updated_at: string;
+        }[];
+      };
+      admin_update_whatsapp_enquiry: {
+        Args: {
+          p_enquiry_id: string;
+          p_status: string;
+          p_admin_notes?: string | null;
+        };
+        Returns: boolean;
       };
     };
     Enums: Record<string, never>;

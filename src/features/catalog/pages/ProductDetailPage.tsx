@@ -16,6 +16,7 @@ import {
   Gift,
   Heart,
   MapPin,
+  MessageCircle,
   MessageSquareHeart,
   PackageOpen,
   Play,
@@ -46,6 +47,8 @@ import {
   PersonalizationStudio,
   type PersonalizationStudioValue,
 } from '@/features/personalization';
+import { WhatsAppEnquiryModal } from '@/features/enquiry';
+import type { EnquirySnapshotItem } from '@/lib/whatsappEnquiry';
 import { formatINR } from '@/lib/formatters';
 import { SeoHead } from '@/app/components/SeoHead';
 import { publicEnv } from '@/lib/env';
@@ -176,6 +179,7 @@ export function ProductDetailPage() {
   >('details');
   const [reviewOccasionFilter, setReviewOccasionFilter] = useState<string>('all');
   const [reviewRecipientFilter, setReviewRecipientFilter] = useState<string>('all');
+  const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
 
   const {
     data: detail,
@@ -344,6 +348,46 @@ export function ProductDetailPage() {
     personalization.engravingFee +
     personalization.addonTotal;
   const lineRunningTotal = unitWithPersonalization * quantity;
+
+  const enquirySnapshotItems = useMemo<EnquirySnapshotItem[]>(() => {
+    if (!detail || !selectedVariant) return [];
+    const primaryImage =
+      detail.media.find((m) => m.mediaType === 'image' && m.isPrimary) ??
+      detail.media.find((m) => m.mediaType === 'image');
+
+    const hasCustomFields = personalization.engravingText.trim().length > 0;
+    const hasPersonalizationData =
+      hasCustomFields ||
+      personalization.recipientName.trim().length > 0 ||
+      personalization.senderName.trim().length > 0 ||
+      personalization.giftMessage.trim().length > 0 ||
+      personalization.selectedAddons.length > 0 ||
+      personalization.qrVideoEnabled;
+
+    return [
+      {
+        product_id: detail.product.id,
+        product_title: detail.product.title,
+        variant_id: selectedVariant.id,
+        variant_label: selectedVariant.label,
+        quantity,
+        unit_price: unitWithPersonalization,
+        image_url: primaryImage?.url ?? null,
+        personalization: hasPersonalizationData
+          ? {
+              recipient_name: personalization.recipientName.trim() || null,
+              sender_name: personalization.senderName.trim() || null,
+              gift_message: personalization.giftMessage.trim() || null,
+              addon_titles: personalization.selectedAddons.map((a) => a.title),
+              qr_video_enabled: personalization.qrVideoEnabled,
+              custom_fields: hasCustomFields
+                ? { engraving_text: personalization.engravingText.trim() }
+                : null,
+            }
+          : null,
+      },
+    ];
+  }, [detail, selectedVariant, quantity, unitWithPersonalization, personalization]);
   const projectedBagTotal = bagSubtotal + lineRunningTotal;
   const remainingForFreeShipping = Math.max(
     0,
@@ -1058,25 +1102,38 @@ export function ProductDetailPage() {
             />
 
             {/* Quantity & Desktop Add to Bag */}
-            <div className="hidden lg:flex items-center gap-3 pt-1">
-              <QuantityStepper
-                value={quantity}
-                min={1}
-                max={20}
-                onChange={setQuantity}
-                label={product.title}
-                disabled={!availability.canOrder}
-              />
+            <div className="hidden lg:block space-y-2.5 pt-1">
+              <div className="flex items-center gap-3">
+                <QuantityStepper
+                  value={quantity}
+                  min={1}
+                  max={20}
+                  onChange={setQuantity}
+                  label={product.title}
+                  disabled={!availability.canOrder}
+                />
+                <Button
+                  variant="primary"
+                  size="lg"
+                  fullWidth
+                  disabled={!availability.canOrder}
+                  onClick={handleAddToBag}
+                >
+                  {availability.canOrder
+                    ? `Add Gift to Bag · ${formatINR(lineRunningTotal)}`
+                    : availability.label}
+                </Button>
+              </div>
               <Button
-                variant="primary"
+                type="button"
+                variant="secondary"
                 size="lg"
                 fullWidth
-                disabled={!availability.canOrder}
-                onClick={handleAddToBag}
+                disabled={!selectedVariant}
+                onClick={() => setIsEnquiryOpen(true)}
               >
-                {availability.canOrder
-                  ? `Add Gift to Bag · ${formatINR(lineRunningTotal)}`
-                  : availability.label}
+                <MessageCircle className="h-4 w-4 text-trust" aria-hidden="true" />
+                <span>Enquire on WhatsApp</span>
               </Button>
             </div>
 
@@ -1441,9 +1498,29 @@ export function ProductDetailPage() {
             >
               {availability.canOrder ? 'Add Gift to Bag' : availability.label}
             </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="lg"
+              disabled={!selectedVariant}
+              onClick={() => setIsEnquiryOpen(true)}
+              aria-label="Enquire on WhatsApp"
+              className="shrink-0 px-3"
+            >
+              <MessageCircle className="h-4 w-4 text-trust" aria-hidden="true" />
+              <span>WhatsApp</span>
+            </Button>
           </div>
         </div>
       </div>
+
+      <WhatsAppEnquiryModal
+        isOpen={isEnquiryOpen}
+        onClose={() => setIsEnquiryOpen(false)}
+        source="product_page"
+        items={enquirySnapshotItems}
+        estimatedTotal={lineRunningTotal}
+      />
 
       {/* Click-to-Zoom Lightbox Modal */}
       <Modal
