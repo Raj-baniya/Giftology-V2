@@ -25,3 +25,4 @@ export * from './unwrapService';
 export * from './claimService';
 export * from './accountService';
 export * from './playService';
+export * from './supportService';

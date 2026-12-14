@@ -1991,6 +1991,11 @@ export interface Database {
           last_customer_msg_at: string | null;
           last_owner_reply_at: string | null;
           last_seen_at: string;
+          priority: string;
+          escalated_at: string | null;
+          draft_owner_reply: string | null;
+          resolved_at: string | null;
+          metadata: Json;
           created_at: string;
           updated_at: string;
         };
@@ -2010,6 +2015,11 @@ export interface Database {
           last_customer_msg_at?: string | null;
           last_owner_reply_at?: string | null;
           last_seen_at?: string;
+          priority?: string;
+          escalated_at?: string | null;
+          draft_owner_reply?: string | null;
+          resolved_at?: string | null;
+          metadata?: Json;
           created_at?: string;
           updated_at?: string;
         };
@@ -2029,7 +2039,33 @@ export interface Database {
           last_customer_msg_at?: string | null;
           last_owner_reply_at?: string | null;
           last_seen_at?: string;
+          priority?: string;
+          escalated_at?: string | null;
+          draft_owner_reply?: string | null;
+          resolved_at?: string | null;
+          metadata?: Json;
           created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      support_rate_limits: {
+        Row: {
+          guest_token: string;
+          window_start: string;
+          message_count: number;
+          updated_at: string;
+        };
+        Insert: {
+          guest_token: string;
+          window_start?: string;
+          message_count?: number;
+          updated_at?: string;
+        };
+        Update: {
+          guest_token?: string;
+          window_start?: string;
+          message_count?: number;
           updated_at?: string;
         };
         Relationships: [];
@@ -2666,6 +2702,69 @@ export interface Database {
       };
       telegram_get_operational_status: {
         Args: { p_actor_profile_id: string };
+        Returns: Json;
+      };
+      get_product_concierge_info: {
+        Args: { p_product_id: string };
+        Returns: Json;
+      };
+      get_pincode_sla: {
+        Args: { p_pincode: string };
+        Returns: Json;
+      };
+      lookup_order_status: {
+        Args: {
+          p_order_number: string;
+          p_auth_last4?: string | null;
+        };
+        Returns: Json;
+      };
+      search_support_faqs: {
+        Args: {
+          p_query: string;
+          p_limit?: number;
+        };
+        Returns: {
+          id: string;
+          slug: string;
+          title: string;
+          category: string;
+          content: string;
+          relevance: number;
+        }[];
+      };
+      check_and_increment_support_rate_limit: {
+        Args: {
+          p_guest_token: string;
+          p_max_per_hour?: number;
+        };
+        Returns: Json;
+      };
+      support_get_customer_conversation: {
+        Args: {
+          p_ticket_code?: string | null;
+          p_conversation_id?: string | null;
+          p_guest_token?: string | null;
+        };
+        Returns: Json;
+      };
+      support_touch_presence: {
+        Args: {
+          p_conversation_id: string;
+          p_guest_token?: string | null;
+        };
+        Returns: string;
+      };
+      admin_get_support_customer_360: {
+        Args: { p_conversation_id: string };
+        Returns: Json;
+      };
+      admin_update_support_status: {
+        Args: {
+          p_conversation_id: string;
+          p_status: string;
+          p_priority?: string | null;
+        };
         Returns: Json;
       };
     };

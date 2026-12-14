@@ -2,8 +2,6 @@ import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4
 import {
   answerTelegramCallbackQuery,
   consumeNonceCallbackData,
-  escapeTelegramHtml,
-  sendTelegramMessage,
 } from './telegramApi.ts';
 import type { AuthorizedTelegramOperator } from './telegramAuth.ts';
 import {
@@ -109,6 +107,7 @@ export interface TelegramRouteResult {
 }
 
 const INTAKE_CALLBACK_PREFIX = 'intake_';
+const SUPPORT_CALLBACK_PREFIX = 'support_';
 const AGENT_CALLBACK_PREFIXES = ['agent_', 'auto_', 'appr_', 'run_'] as const;
 
 function buildRouterOperator(
@@ -187,32 +186,14 @@ async function resolveEscalationTarget(
 }
 
 /**
- * Phase 5E escalation reply hook: acknowledges receipt of the owner's reply
- * to a support escalation thread and notes Phase 5E relay wiring.
+ * Phase 5E escalation reply hook: delegates owner replies on escalated support
+ * threads directly to the Phase 5E Telegram Support Bridge (`relayOwnerSupportReply`).
  */
 export async function handleSupportEscalationReply(
   ctx: TelegramHandlerContext,
 ): Promise<boolean> {
-  const chatId = ctx.message?.chat?.id ?? ctx.operator.chatId;
-  if (chatId === undefined) {
-    return false;
-  }
-
-  const ticketBadge = ctx.escalationTicketCode
-    ? ` for ticket <code>${escapeTelegramHtml(ctx.escalationTicketCode)}</code>`
-    : '';
-
-  await sendTelegramMessage(
-    chatId,
-    `💬 <b>Support Escalation Reply Received</b>${ticketBadge}\n\nYour instruction has been captured. Phase 5E AI Support Concierge relay will polish and deliver this response to the customer.`,
-    {
-      parse_mode: 'HTML',
-      ...(ctx.message?.message_id
-        ? { reply_to_message_id: ctx.message.message_id }
-        : {}),
-    },
-  );
-  return true;
+  const bridgeMod = await import('./supportTelegramBridge.ts');
+  return await bridgeMod.handleSupportEscalationReply(ctx);
 }
 
 /**
@@ -263,6 +244,17 @@ export async function routeTelegramUpdate(
     if (consumed.actionType.startsWith(INTAKE_CALLBACK_PREFIX)) {
       const intakeMod = await import('./telegramIntakeHandler.ts');
       await intakeMod.handleTelegramIntakeCallback(ctx);
+      return {
+        route: 'callback',
+        handled: true,
+        nonceValid: true,
+        nonceAction: consumed.actionType,
+      };
+    }
+
+    if (consumed.actionType.startsWith(SUPPORT_CALLBACK_PREFIX)) {
+      const bridgeMod = await import('./supportTelegramBridge.ts');
+      await bridgeMod.handleSupportTelegramCallback(ctx);
       return {
         route: 'callback',
         handled: true,

@@ -21,6 +21,7 @@ import { formatINR } from '@/lib/formatters';
 import { fetchNavigationData } from '@/services/navigationService';
 import { useAuth, useCartDrawer, usePincode, useSupportDrawer } from '@/app/providers';
 import { SearchOverlay } from '@/features/catalog/components/SearchOverlay';
+import { SupportLauncher } from '@/features/support/components/SupportLauncher';
 
 type DesktopMenuKey = 'find-a-gift' | 'collections' | null;
 
@@ -59,7 +60,7 @@ export function StorefrontLayout() {
   const { user, isStaff } = useAuth();
   const { pincode, sla, openSwitcher: openPincodeSwitcher } = usePincode();
   const { itemCount, openDrawer: openCartDrawer } = useCartDrawer();
-  const { openDrawer: openSupportDrawer } = useSupportDrawer();
+  const { isOpen: isSupportOpen, openDrawer: openSupportDrawer } = useSupportDrawer();
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<DesktopMenuKey>(null);
@@ -694,6 +695,7 @@ export function StorefrontLayout() {
         </div>
       </nav>
 
+      <SupportLauncher isOpen={isSupportOpen} onOpen={openSupportDrawer} />
       <SearchOverlay isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
     </div>
   );
